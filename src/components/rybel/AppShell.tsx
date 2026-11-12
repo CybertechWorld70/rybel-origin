@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { activeBranches, activeOrgs, allowedWorkspaces, effectiveRole } from "@/lib/rybel/access";
+import { activeBranches, activeOrgs, allowedWorkspaces, canAccessPlatform, effectiveRole } from "@/lib/rybel/access";
 import { getPersona, setContext, signOut, useSession } from "@/lib/rybel/session";
 import { recordAudit } from "@/lib/rybel/audit";
 import { Logo } from "./Logo";
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Sheet>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{p.full_name}</p>
-                <p className="truncate text-xs text-muted-foreground">{p.is_platform_admin ? "Platform administrator" : role ? role.replace(/_/g, " ") : "No active role here"}{p.staff && <> · <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3 w-3" />MFA not yet active</span></>}</p>
+                <p className="truncate text-xs text-muted-foreground">{canAccessPlatform(p) ? "Platform administrator" : role ? role.replace(/_/g, " ") : "No active role here"}{p.staff && <> · <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3 w-3" />MFA not yet active</span></>}</p>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={() => { signOut(); navigate({ to: "/auth", replace: true }); }}><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></Button>
