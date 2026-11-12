@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Rybel architecture
+
+- Platform authorization uses dedicated platform memberships, roles and permissions; tenant and branch scopes are evaluated independently, and `users.is_platform_admin` is only a synchronized compatibility projection.
+- Security migrations and operator scripts remain under `supabase/staging/` until explicitly approved for a live project; never rewrite the approved Migration 0001 baseline.
