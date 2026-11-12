@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-const migration0001 = readFileSync(new URL("../../supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql", import.meta.url), "utf8");
-const migration0002 = readFileSync(new URL("../../supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql", import.meta.url), "utf8");
+const migration0001 = readFileSync(resolve(process.cwd(), "supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql"), "utf8");
+const migration0002 = readFileSync(resolve(process.cwd(), "supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql"), "utf8");
 const A = "10000000-0000-4000-8000-00000000000a";
 const B = "10000000-0000-4000-8000-00000000000b";
 const ORG = "20000000-0000-4000-8000-000000000001";
