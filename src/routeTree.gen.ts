@@ -10,33 +10,145 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppAdminRouteImport } from './routes/app.admin'
+import { Route as AppApplicantRouteImport } from './routes/app.applicant'
+import { Route as AppGroupMemberRouteImport } from './routes/app.group-member'
+import { Route as AppGroupRepRouteImport } from './routes/app.group-rep'
+import { Route as AppManagerRouteImport } from './routes/app.manager'
+import { Route as AppOfficerRouteImport } from './routes/app.officer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppApplicantRoute = AppApplicantRouteImport.update({
+  id: '/applicant',
+  path: '/applicant',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupMemberRoute = AppGroupMemberRouteImport.update({
+  id: '/group-member',
+  path: '/group-member',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupRepRoute = AppGroupRepRouteImport.update({
+  id: '/group-rep',
+  path: '/group-rep',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManagerRoute = AppManagerRouteImport.update({
+  id: '/manager',
+  path: '/manager',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfficerRoute = AppOfficerRouteImport.update({
+  id: '/officer',
+  path: '/officer',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/app/admin': typeof AppAdminRoute
+  '/app/applicant': typeof AppApplicantRoute
+  '/app/group-member': typeof AppGroupMemberRoute
+  '/app/group-rep': typeof AppGroupRepRoute
+  '/app/manager': typeof AppManagerRoute
+  '/app/officer': typeof AppOfficerRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/app/admin': typeof AppAdminRoute
+  '/app/applicant': typeof AppApplicantRoute
+  '/app/group-member': typeof AppGroupMemberRoute
+  '/app/group-rep': typeof AppGroupRepRoute
+  '/app/manager': typeof AppManagerRoute
+  '/app/officer': typeof AppOfficerRoute
+  '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/app/admin': typeof AppAdminRoute
+  '/app/applicant': typeof AppApplicantRoute
+  '/app/group-member': typeof AppGroupMemberRoute
+  '/app/group-rep': typeof AppGroupRepRoute
+  '/app/manager': typeof AppManagerRoute
+  '/app/officer': typeof AppOfficerRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/auth'
+    | '/app/admin'
+    | '/app/applicant'
+    | '/app/group-member'
+    | '/app/group-rep'
+    | '/app/manager'
+    | '/app/officer'
+    | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/app/admin'
+    | '/app/applicant'
+    | '/app/group-member'
+    | '/app/group-rep'
+    | '/app/manager'
+    | '/app/officer'
+    | '/app'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/auth'
+    | '/app/admin'
+    | '/app/applicant'
+    | '/app/group-member'
+    | '/app/group-rep'
+    | '/app/manager'
+    | '/app/officer'
+    | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +160,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin': {
+      id: '/app/admin'
+      path: '/admin'
+      fullPath: '/app/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/applicant': {
+      id: '/app/applicant'
+      path: '/applicant'
+      fullPath: '/app/applicant'
+      preLoaderRoute: typeof AppApplicantRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/group-member': {
+      id: '/app/group-member'
+      path: '/group-member'
+      fullPath: '/app/group-member'
+      preLoaderRoute: typeof AppGroupMemberRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/group-rep': {
+      id: '/app/group-rep'
+      path: '/group-rep'
+      fullPath: '/app/group-rep'
+      preLoaderRoute: typeof AppGroupRepRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/manager': {
+      id: '/app/manager'
+      path: '/manager'
+      fullPath: '/app/manager'
+      preLoaderRoute: typeof AppManagerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/officer': {
+      id: '/app/officer'
+      path: '/officer'
+      fullPath: '/app/officer'
+      preLoaderRoute: typeof AppOfficerRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
+  AppApplicantRoute: typeof AppApplicantRoute
+  AppGroupMemberRoute: typeof AppGroupMemberRoute
+  AppGroupRepRoute: typeof AppGroupRepRoute
+  AppManagerRoute: typeof AppManagerRoute
+  AppOfficerRoute: typeof AppOfficerRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
+  AppApplicantRoute: AppApplicantRoute,
+  AppGroupMemberRoute: AppGroupMemberRoute,
+  AppGroupRepRoute: AppGroupRepRoute,
+  AppManagerRoute: AppManagerRoute,
+  AppOfficerRoute: AppOfficerRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
