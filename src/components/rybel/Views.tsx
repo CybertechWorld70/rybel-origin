@@ -35,7 +35,7 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
   return <Card><CardContent className="p-5"><p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p><p className="mt-2 font-display text-2xl">{value}</p></CardContent></Card>;
 }
 
-function AppTable({ rows, action }: { rows: DemoApplication[]; action?: (a: DemoApplication) => ReactNode }) {
+function AppTable({ rows, action }: { rows: DemoApplication[]; action?: ((a: DemoApplication) => ReactNode) | undefined }) {
   const { money } = useCtx();
   if (!rows.length) return <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">No applications in this context.</p>;
   return (
