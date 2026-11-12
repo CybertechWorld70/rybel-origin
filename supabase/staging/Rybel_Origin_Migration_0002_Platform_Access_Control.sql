@@ -768,8 +768,7 @@ begin
   update public.platform_memberships m
   set status = 'active', joined_at = coalesce(m.joined_at, now()), last_activated_at = now(),
       revoked_at = null, revoked_by = null
-  where m.id = membership_id
-  returning m.user_id into target;
+  where m.id = membership_id;
   perform public.write_platform_audit('platform_membership.activated', membership_id, _user_id, jsonb_build_object('source', 'bootstrap'));
   return membership_id;
 end;
