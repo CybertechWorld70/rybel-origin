@@ -224,7 +224,6 @@ export interface Database {
         subject_id: string | null;
         target_user_id: string | null;
         metadata: Json;
-        created_at?: never;
       }, {
         id?: string;
         occurred_at?: string;

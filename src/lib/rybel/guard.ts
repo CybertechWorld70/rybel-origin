@@ -1,6 +1,7 @@
 import { redirect } from "@tanstack/react-router";
-import { getPersona, getSession } from "./session";
+import { getPersona, getSession, sessionReady } from "./session";
 export const viewSearch = (s: Record<string, unknown>) => ({ view: typeof s["view"] === "string" ? s["view"] : "home" });
-export function requireSession() {
+export async function requireSession() {
+  await sessionReady();
   const s = getSession(); if (!s || !getPersona(s)) throw redirect({ to: "/auth" });
 }
