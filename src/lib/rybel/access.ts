@@ -1,5 +1,5 @@
 import { branches, organisations } from "./data";
-import type { AccessSubject, Context as Never, Persona, RoleKey, WorkspaceId } from "./types";
+import type { AccessSubject, RoleKey, WorkspaceId } from "./types";
 
 export interface Context { organisationId: string | null; branchId: string | null }
 
@@ -73,7 +73,3 @@ export function defaultContext(subject: AccessSubject): Context {
   return { organisationId: org, branchId: activeBranches(subject, org)[0]?.id ?? null };
 }
 
-// Keeps the public function signature specific for existing UI consumers.
-export function getAccessSubject(persona: Persona): AccessSubject {
-  return persona;
-}

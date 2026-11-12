@@ -1,5 +1,5 @@
 // SYNTHETIC DEMONSTRATION DATA ONLY — no real customers or institutions.
-import type { Branch, LiabilityOption, Organisation, Persona } from "./types";
+import type { Branch, LiabilityOption, Organisation, Persona, PlatformMembership, PlatformMembershipStatus, PlatformRoleKey } from "./types";
 
 export const organisations: Organisation[] = [
   { id: "org-greenfield", name: "Greenfield Microfinance (Demo)", slug: "greenfield", status: "active", default_currency: "NGN", locale: "en-NG" },
@@ -12,20 +12,30 @@ export const branches: Branch[] = [
   { id: "br-hb-nairobi", organisation_id: "org-harbor", name: "Nairobi CBD", code: "HB-NBO", status: "active" },
 ];
 
+// Mirrors Migration 0002's exact system-role seed reconciliation for demo evaluation.
+export const platformRolePermissions: Record<PlatformRoleKey, string[]> = {
+  super_admin: ["platform.access", "platform.organisations.read", "platform.memberships.read", "platform.memberships.manage", "platform.audit.read"],
+  platform_support: ["platform.access", "platform.organisations.read", "platform.memberships.read", "platform.memberships.manage"],
+  platform_auditor: ["platform.access", "platform.organisations.read", "platform.memberships.read", "platform.audit.read"],
+};
+export function demoPlatformMembership(role: PlatformRoleKey, status: PlatformMembershipStatus = "active"): PlatformMembership {
+  return { id: `demo-platform-${role}-${status}`, role, status, permissions: platformRolePermissions[role] };
+}
+
 const a = "active" as const;
 export const personas: Persona[] = [
   { id: "p-amaka", full_name: "Amaka Obi", email: "amaka@demo.rybel", title: "Individual applicant", is_platform_admin: false, staff: false,
-    org_memberships: [{ organisation_id: "org-greenfield", role: "applicant", status: a }], branch_memberships: [] },
+    org_memberships: [{ organisation_id: "org-greenfield", role: "applicant", status: a }], branch_memberships: [], platform_memberships: [] },
   { id: "p-tunde", full_name: "Tunde Bakare", email: "tunde@demo.rybel", title: "Group representative · Ọja Traders", is_platform_admin: false, staff: false,
-    org_memberships: [{ organisation_id: "org-greenfield", role: "group_representative", status: a }], branch_memberships: [] },
+    org_memberships: [{ organisation_id: "org-greenfield", role: "group_representative", status: a }], branch_memberships: [], platform_memberships: [] },
   { id: "p-ngozi", full_name: "Ngozi Eze", email: "ngozi@demo.rybel", title: "Group member · Ọja Traders", is_platform_admin: false, staff: false,
-    org_memberships: [{ organisation_id: "org-greenfield", role: "group_member", status: a }], branch_memberships: [] },
+    org_memberships: [{ organisation_id: "org-greenfield", role: "group_member", status: a }], branch_memberships: [], platform_memberships: [] },
   { id: "p-ifeoma", full_name: "Ifeoma Nwosu", email: "ifeoma@demo.rybel", title: "Loan officer (2 branches)", is_platform_admin: false, staff: true,
     org_memberships: [{ organisation_id: "org-greenfield", role: "loan_officer", status: a }],
     branch_memberships: [
       { organisation_id: "org-greenfield", branch_id: "br-gf-ikeja", role: "loan_officer", status: a },
       { organisation_id: "org-greenfield", branch_id: "br-gf-yaba", role: "manager", status: a },
-    ] },
+    ], platform_memberships: [] },
   { id: "p-chidi", full_name: "Chidi Okafor", email: "chidi@demo.rybel", title: "Branch manager (2 organisations)", is_platform_admin: false, staff: true,
     org_memberships: [
       { organisation_id: "org-greenfield", role: "manager", status: a },
@@ -35,11 +45,11 @@ export const personas: Persona[] = [
       { organisation_id: "org-greenfield", branch_id: "br-gf-ikeja", role: "manager", status: a },
       { organisation_id: "org-harbor", branch_id: "br-hb-nairobi", role: "loan_officer", status: a },
       { organisation_id: "org-greenfield", branch_id: "br-gf-yaba", role: "manager", status: "suspended" },
-    ] },
+    ], platform_memberships: [] },
   { id: "p-zainab", full_name: "Zainab Musa", email: "zainab@demo.rybel", title: "Tenant administrator", is_platform_admin: false, staff: true,
-    org_memberships: [{ organisation_id: "org-greenfield", role: "tenant_admin", status: a }], branch_memberships: [] },
+    org_memberships: [{ organisation_id: "org-greenfield", role: "tenant_admin", status: a }], branch_memberships: [], platform_memberships: [] },
   { id: "p-root", full_name: "Seun Adeyemi", email: "seun@demo.rybel", title: "Platform administrator", is_platform_admin: true, staff: true,
-    org_memberships: [], branch_memberships: [] },
+    org_memberships: [], branch_memberships: [], platform_memberships: [demoPlatformMembership("super_admin")] },
 ];
 
 export const defaultLiabilityOptions: LiabilityOption[] = [
