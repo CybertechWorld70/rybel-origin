@@ -56,7 +56,7 @@ function useAudit() {
   useEffect(() => { const f = () => setEv(readAudit()); f(); window.addEventListener("rybel-audit", f); return () => window.removeEventListener("rybel-audit", f); }, []);
   return ev;
 }
-function AuditLog({ filter }: { filter?: string }) {
+function AuditLog({ filter }: { filter?: string | undefined }) {
   const { s } = useCtx(); const ev = useAudit().filter((e) => (!filter || e.action.startsWith(filter)) && (!s.ctx.organisationId || !e.organisationId || e.organisationId === s.ctx.organisationId));
   return (
     <Card><CardHeader><CardTitle>Audit trail</CardTitle><CardDescription>Recorded in this browser for demonstration. Not immutable — tamper-evidence requires backend enforcement in a later migration.</CardDescription></CardHeader>

@@ -19,7 +19,7 @@ function ContextSwitcher() {
   const orgs = activeOrgs(p); const brs = activeBranches(p, s.ctx.organisationId);
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <Select value={s.ctx.organisationId ?? undefined} onValueChange={(o) => { setContext({ organisationId: o, branchId: activeBranches(p, o)[0]?.id ?? null }); recordAudit({ actor: p.full_name, role: "-", organisationId: o, branchId: null, action: "context.switch_organisation", subject: o }); }}>
+      <Select value={s.ctx.organisationId ?? ""} onValueChange={(o) => { setContext({ organisationId: o, branchId: activeBranches(p, o)[0]?.id ?? null }); recordAudit({ actor: p.full_name, role: "-", organisationId: o, branchId: null, action: "context.switch_organisation", subject: o }); }}>
         <SelectTrigger aria-label="Organisation" className="bg-card"><SelectValue placeholder="No organisation" /></SelectTrigger>
         <SelectContent>{orgs.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>)}</SelectContent>
       </Select>
@@ -34,7 +34,7 @@ function ContextSwitcher() {
   );
 }
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
+function Nav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const s = useSession(); const p = getPersona(s);
   const loc = useRouterState({ select: (r) => r.location });
   if (!s || !p) return null;
