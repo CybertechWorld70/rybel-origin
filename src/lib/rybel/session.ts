@@ -7,8 +7,6 @@ import type { Organisation, Branch, Persona, PlatformMembership, RoleKey } from 
 export interface Session { source: "demo" | "live"; personaId: string; ctx: Context; mfa: "not_configured" }
 const KEY = "rybel.demo.session";
 const roleKeys: RoleKey[] = ["applicant", "group_representative", "group_member", "loan_officer", "manager", "tenant_admin"];
-const emptyContext: Context = { organisationId: null, branchId: null };
-
 let demoCache: { raw: string | null; val: Session | null } = { raw: null, val: null };
 let liveSession: Session | null = null;
 let livePersona: Persona | null = null;
@@ -111,7 +109,6 @@ async function loadLivePersona(client: RybelSupabaseClient, userId: string): Pro
     locale: o.default_currency === "KES" ? "en-KE" : "en-NG",
   }));
   const branchList: Branch[] = branchDefinitions;
-  const orgMembershipIds = new Set(orgRows.filter((m) => m.status === "active").map((m) => `${m.organisation_id}:${m.role_id}`));
   const orgMemberships = orgRows.flatMap((m) => {
     const role = asRoleKey(tenantRoles.get(m.role_id));
     return role ? [{ organisation_id: m.organisation_id, role, status: m.status, permissions: tenantPermissions.get(m.role_id) ?? [] }] : [];
@@ -122,7 +119,6 @@ async function loadLivePersona(client: RybelSupabaseClient, userId: string): Pro
     if (!role || !orgRows.some((om) => om.organisation_id === m.organisation_id && om.status === "active")) return [];
     return [{ organisation_id: m.organisation_id, branch_id: m.branch_id, role, status: m.status, permissions: tenantPermissions.get(m.role_id) ?? [] }];
   });
-  void orgMembershipIds;
   const activePlatform = platformMemberships.some((m) => m.status === "active");
   return {
     id: profile.id,
@@ -204,4 +200,3 @@ export function useSession() {
   }, read, () => null);
 }
 
-export const emptySessionContext = emptyContext;

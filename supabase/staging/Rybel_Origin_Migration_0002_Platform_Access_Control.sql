@@ -920,6 +920,11 @@ revoke all on function public.revoke_platform_membership(uuid, uuid) from public
 revoke all on function public.bootstrap_platform_super_admin(uuid) from public, anon;
 revoke all on function public.decommission_platform_account(uuid, uuid) from public, anon;
 
+grant execute on function public.has_platform_permission(uuid, text) to authenticated, service_role;
+grant execute on function public.is_active_organisation_member(uuid, uuid) to authenticated, service_role;
+grant execute on function public.has_organisation_permission(uuid, uuid, text) to authenticated, service_role;
+grant execute on function public.can_read_tenant_role(uuid) to authenticated, service_role;
+grant execute on function public.can_read_branch_membership(uuid) to authenticated, service_role;
 grant execute on function public.invite_platform_membership(uuid, text) to authenticated, service_role;
 grant execute on function public.activate_platform_membership(uuid) to authenticated, service_role;
 grant execute on function public.suspend_platform_membership(uuid) to authenticated, service_role;
