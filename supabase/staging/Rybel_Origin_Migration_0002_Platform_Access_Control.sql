@@ -517,7 +517,7 @@ as $$
 declare
   old_is_active_super boolean := false;
   new_is_active_super boolean := false;
-  procedure_call boolean := current_setting('rybel.platform_membership_procedure', true) = 'on';
+  procedure_call boolean := coalesce(current_setting('rybel.platform_membership_procedure', true), 'off') = 'on';
 begin
   if tg_op = 'INSERT' then
     new_is_active_super = new.status = 'active' and exists (

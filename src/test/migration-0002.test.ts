@@ -86,7 +86,7 @@ describe("Migration 0002 platform access control", () => {
   });
 
   it("makes revocation terminal and records both revocation fields", async () => {
-    await db.exec(`select public.bootstrap_platform_super_admin('${A}')`);
+    await db.exec(`select public.bootstrap_platform_super_admin('${A}'); select public.bootstrap_platform_super_admin('${B}');`);
     const target = await membership(A);
     await db.exec(`select public.revoke_platform_membership('${target.id}', '${B}')`);
     const revoked = await membership(A);
