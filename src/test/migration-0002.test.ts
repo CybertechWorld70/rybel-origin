@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const migration0001 = readFileSync(resolve(process.cwd(), "supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql"), "utf8");
@@ -11,7 +12,7 @@ const ORG = "20000000-0000-4000-8000-000000000001";
 const TENANT_ROLE = "30000000-0000-4000-8000-000000000001";
 const SUPER_ROLE = "00000000-0000-4000-8000-000000000201";
 
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 async function authenticated(userId: string, sql: string) {
   await db.exec(`select set_config('request.jwt.claim.sub', '${userId}', false); select set_config('request.jwt.claim.role', 'authenticated', false); set role authenticated;`);
   try { return await db.query(sql); }
