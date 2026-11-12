@@ -1,0 +1,54 @@
+RYBEL ORIGIN
+Database Migration 0001 — Foundation and Access Control
+Version 0.1 | Development baseline
+
+1. Decision carried forward
+Rybel Origin will support multi-organisation and multi-branch membership. A person can belong to more than one organisation. Each organisation membership has an organisation-level role. Within an organisation, the person can be assigned to multiple branches and can hold a different branch-level role in each branch.
+
+2. What this migration creates
+• Organisations and branches, with branch-to-organisation integrity.
+• User profile records linked to Supabase Auth identities.
+• Reusable role and permission definitions.
+• Role-to-permission mapping.
+• Organisation memberships.
+• Branch memberships with branch-specific roles.
+• Status fields, timestamps, uniqueness constraints, foreign keys and useful indexes.
+• Updated-at triggers.
+• Row Level Security enabled on the tables.
+
+3. Important design detail
+Organisation membership and branch assignment are separate tables. This avoids forcing a user to have only one branch and makes it possible to assign the same user different roles in different branches. Branch assignments must always belong to the same organisation as the parent membership and branch; composite foreign keys enforce this.
+
+4. Scope and limitations
+This is the first foundational migration, not the complete Rybel Origin database. It does not yet create the loan, applicant, application, document, review, approval, disbursement, repayment, collections, notification or audit-event tables. Those belong in later migrations.
+
+RLS is enabled, but this migration intentionally does not add permissive access policies. Until the policy migration is installed and tested, ordinary client access to these tables will be blocked by RLS. Do not disable RLS to work around this. The next security step must define and test policies for platform administrators, organisation members and branch members.
+
+5. Assumptions requiring confirmation before production
+• Supabase Auth is the identity provider; public.users.id references auth.users(id).
+• Organisation default currency starts at NGN but is stored per organisation.
+• Organisation membership is unique per user and organisation; the organisation-level role is singular. A user can still have multiple branch assignments and roles.
+• Branch-specific role definitions are organisation-scoped.
+• Platform-wide roles can be represented with roles.organisation_id = NULL, but the first migration does not seed any platform roles or permissions.
+• No live customer or LAPO data should be used in development; use synthetic records only.
+
+6. Apply and test
+1. Create a dedicated Supabase development project under an account approved for this portfolio project.
+2. Confirm the project uses PostgreSQL and Supabase Auth.
+3. Review the SQL file and run it in the development project's SQL editor or through the project's migration workflow.
+4. Verify all tables, constraints, indexes, triggers and RLS flags were created.
+5. Test that unauthenticated and ordinary authenticated clients cannot read protected rows before policies are added.
+6. Do not put a Supabase service-role key in browser code or a public repository.
+
+7. Next migration
+The next deliverable should define permission-resolution helpers and restrictive RLS policies, with tests covering:
+• a user with no membership;
+• a user in one organisation and one branch;
+• a user in multiple organisations;
+• a user assigned to multiple branches with different roles;
+• a suspended organisation membership;
+• a suspended branch assignment;
+• cross-organisation and cross-branch access attempts;
+• platform administrator access, if enabled.
+
+This document is a development design artifact. It is not a production security certification or a substitute for independent review and testing.
