@@ -1,0 +1,15 @@
+0001 applied
+0002 applied
+PROPOSED 0003 applied
+P1 plain user forges audit row:      ERROR:  permission denied for function write_platform_audit rows=0
+P2 support invites+activates self as super_admin: ERROR:  Only a platform super administrator may manage super_admin memberships -> platform_support:active
+P3 support revokes super_admin A:     ERROR:  Operation would leave Rybel Origin without an active platform super administrator -> super_admin:active
+P4 plain user probes other user perm: f
+P5 plain user self-invites super_admin: ERROR:  Only a platform super administrator may manage super_admin memberships -> 
+P6 plain user TRUNCATE audit log:     ERROR:  permission denied for table platform_audit_logs rows_left=4
+P7 anon reads memberships:            ERROR:  permission denied for table platform_memberships
+P8 concurrent mutual decommission [read committed]: t1= t2=ERROR:  Operation would leave Rybel Origin without an active platform super admi active_supers=1
+P8 concurrent mutual decommission [repeatable read]: t1=ERROR:  Super-admin membership changes require READ COMMITTED isolation t2=ERROR:  Super-admin membership changes require READ COMMITTED isolation active_supers=2
+P9 bootstrap second user while a super exists: ERROR:  Platform already bootstrapped; use invite and activate procedures
+P10 bootstrap replay on active super adds audit rows: 0
+P11 tenant admin (org role) gets platform access: f
