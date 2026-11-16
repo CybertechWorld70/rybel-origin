@@ -1,0 +1,15 @@
+NOTICE:  database "rv" does not exist, skipping
+0001 applied
+0002 applied
+P1 plain user forges audit row:       rows=1
+P2 support invites+activates self as super_admin: 801a3a1c-dbdc-498e-ba81-2967c7e16c2e -> platform_support:active,super_admin:active
+P3 support revokes super_admin A:     3228798c-820d-4570-9a3f-ccbf420c9b0f -> super_admin:revoked
+P4 plain user probes other user perm: t
+P5 plain user self-invites super_admin: 939b577c-c8db-4b19-9e63-ee695d15e2e3 -> super_admin:invited
+P6 plain user TRUNCATE audit log:      rows_left=0
+P7 anon reads memberships:            0
+P8 concurrent mutual decommission [read committed]: t1=ERROR:  Operation would leave Rybel Origin without an active platform super admi t2= active_supers=1
+P8 concurrent mutual decommission [repeatable read]: t1= t2= active_supers=0
+P9 bootstrap second user while a super exists: 636b976a-1cfd-4425-bfca-7678634d36ad
+P10 bootstrap replay on active super adds audit rows: 2
+P11 tenant admin (org role) gets platform access: f
