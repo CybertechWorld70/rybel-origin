@@ -133,11 +133,13 @@ expect_value "all audit probes left rows intact" "4" "select count(*) from publi
 
 expect_auth_error "support cannot invite itself as super_admin" "$S" "select public.invite_platform_membership('$S','super_admin')" 'super administrator|service operator'
 expect_auth_error "support cannot demote a super_admin" "$S" "select public.change_platform_membership_role(m.id,'platform_support') from public.platform_memberships m where m.user_id='$A'" 'super administrator|service operator'
+expect_auth_error "support cannot suspend a super_admin" "$S" "select public.suspend_platform_membership(m.id) from public.platform_memberships m where m.user_id='$A'" 'super administrator|service operator'
 expect_auth_error "support cannot revoke a super_admin" "$S" "select public.revoke_platform_membership(m.id) from public.platform_memberships m where m.user_id='$A'" 'super administrator|service operator'
 expect_auth_error "support cannot delete a super_admin" "$S" "delete from public.platform_memberships where user_id='$A'" 'permission denied|prohibited|super administrator'
 for role in "$SUPER_ROLE" "$SUPPORT_ROLE" "$AUDITOR_ROLE"; do
   expect_auth_error "pending self-assignment denied for role $role" "$X" "insert into public.platform_memberships(user_id,platform_role_id) values ('$X','$role')" 'permission denied|trusted procedures'
 done
+expect_auth_error "plain user cannot invite through a non-super RPC" "$X" "select public.invite_platform_membership('$X','platform_support')" 'platform.memberships.manage is required'
 expect_value "no self-assigned membership was stored" "0" "select count(*) from public.platform_memberships where user_id='$X'"
 
 output=$($P -d rybel_s4 -c "set role anon; select count(*) from public.platform_memberships" 2>&1 || true)
@@ -166,7 +168,7 @@ expect_value "operator audit actor is null with verified database_session source
 expect_operator_error "revoked membership cannot be reactivated" "select public.activate_platform_membership(id) from public.platform_memberships where user_id='$X'" 'terminally revoked'
 
 PROFILE=10000000-0000-4000-8000-0000000000f1
-$Q -c "insert into auth.users(id,email,phone,raw_user_meta_data) values ('$PROFILE','new@example.test','','{\"full_name\":\"  Synthetic User  \",\"phone\":\" 08000000000 \"}'::jsonb)"
+$Q -c "insert into auth.users(id,email,phone,raw_user_meta_data) values ('$PROFILE','new@example.test','','{\"full_name\":\"  Synthetic User  \",\"phone\":\" 08000000000 \",\"is_platform_admin\":true,\"role\":\"super_admin\",\"organisation_id\":\"$ORG\"}'::jsonb)"
 expect_value "signup creates sanitized profile with no default platform flag" "Synthetic User|08000000000|new@example.test|f" "select full_name,phone,email_display,is_platform_admin from public.users where id='$PROFILE'"
 expect_value "signup creates no platform or tenant membership" "0|0" "select (select count(*) from public.platform_memberships where user_id='$PROFILE'),(select count(*) from public.organisation_memberships where user_id='$PROFILE')"
 $Q -c "insert into auth.users(id,email,raw_user_meta_data) values ('$PROFILE','changed@example.test','{\"full_name\":\"Replacement\"}'::jsonb) on conflict(id) do update set email=excluded.email"

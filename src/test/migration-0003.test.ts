@@ -176,7 +176,7 @@ describe("Migration 0003 security hardening", () => {
     expect(await auditCount()).toBe(2);
   });
 
-  it("prevents support from promoting itself or changing, revoking and deleting a super admin", async () => {
+  it("prevents support from promoting itself or changing, suspending, revoking and deleting a super admin", async () => {
     await db.exec(`select public.bootstrap_platform_super_admin('${A}');`);
     await makeActive(SUPPORT, "platform_support");
     const superMembership = await membership(A);
@@ -190,6 +190,9 @@ describe("Migration 0003 security hardening", () => {
       ),
     ).rejects.toThrow(/super administrator|service operator/);
     await expect(
+      asUser(SUPPORT, `select public.suspend_platform_membership('${superMembership.id}')`),
+    ).rejects.toThrow(/super administrator|service operator/);
+    await expect(
       asUser(SUPPORT, `select public.revoke_platform_membership('${superMembership.id}')`),
     ).rejects.toThrow(/super administrator|service operator/);
     await expect(
@@ -197,6 +200,18 @@ describe("Migration 0003 security hardening", () => {
     ).rejects.toThrow(/permission denied|prohibited|super administrator/);
     expect((await membership(A)).status).toBe("active");
     expect((await membership(SUPPORT, "platform_support")).status).toBe("active");
+  });
+
+  it("denies unprivileged invitation RPCs even for non-super roles", async () => {
+    for (const roleKey of ["platform_support", "platform_auditor"]) {
+      await expect(
+        asUser(PLAIN, `select public.invite_platform_membership('${PLAIN}', '${roleKey}')`),
+      ).rejects.toThrow(/platform.memberships.manage is required/);
+    }
+    const rows = await db.query<{ count: number }>(
+      "select count(*)::int as count from public.platform_memberships",
+    );
+    expect(rows.rows[0]!.count).toBe(0);
   });
 
   it("requires trusted procedures for direct active creation and operator updates", async () => {
@@ -360,7 +375,7 @@ describe("Migration 0003 security hardening", () => {
     const userId = "10000000-0000-4000-8000-0000000000f1";
     const longName = " X".repeat(150);
     await db.exec(
-      `insert into auth.users(id, email, phone, raw_user_meta_data) values ('${userId}', 'new@example.test', '', '{"full_name": "${longName}", "phone": " 08000000000 ", "avatar_url": " https://example.test/avatar "}'::jsonb);`,
+      `insert into auth.users(id, email, phone, raw_user_meta_data) values ('${userId}', 'new@example.test', '', '{"full_name": "${longName}", "phone": " 08000000000 ", "avatar_url": " https://example.test/avatar ", "is_platform_admin": true, "role": "super_admin", "organisation_id": "${ORG}"}'::jsonb);`,
     );
     const profile = await db.query<{
       full_name: string;
