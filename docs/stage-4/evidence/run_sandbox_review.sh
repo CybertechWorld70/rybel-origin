@@ -140,7 +140,7 @@ for role in "$SUPER_ROLE" "$SUPPORT_ROLE" "$AUDITOR_ROLE"; do
 done
 expect_value "no self-assigned membership was stored" "0" "select count(*) from public.platform_memberships where user_id='$X'"
 
-output=$($P -d rybel_s4 -c "set role anon; select count(*) from public.platform_memberships" 2>&1)
+output=$($P -d rybel_s4 -c "set role anon; select count(*) from public.platform_memberships" 2>&1 || true)
 if grep -q 'permission denied' <<<"$output"; then echo "PASS | anonymous membership read has no table privilege"; else echo "FAIL | anonymous read: $output"; exit 1; fi
 value=$(as_user "$X" "select public.has_platform_permission('$S','platform.memberships.manage')" | tail -1)
 [[ "$value" == "f" ]] && echo "PASS | cross-user platform permission probe returns false" || { echo "FAIL | permission probe: $value"; exit 1; }
