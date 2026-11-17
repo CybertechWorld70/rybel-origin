@@ -202,8 +202,8 @@ run_race() {
   slug=${isolation_label// /_}
   reset_two_supers
   local snapshot="select count(*) as active_supers_before from public.platform_memberships m join public.platform_roles r on r.id=m.platform_role_id where r.key='super_admin' and m.status='active';"
-  local log_a="$SESSIONS/${operation}_${slug}_A.log"
-  local log_b="$SESSIONS/${operation}_${slug}_B.log"
+  local log_a="$SESSIONS/${operation}_${slug}_A.txt"
+  local log_b="$SESSIONS/${operation}_${slug}_B.txt"
   $P -d rybel_s4 -v "isolation_sql=$isolation_sql" -v "operation=$operation" -v "target_user=$A" -v "initial_snapshot_sql=$snapshot" -v "action_sql=$(action_for "$operation" "$A")" -f "$EVIDENCE/concurrency_session.sql" >"$log_a" 2>&1 &
   local pid_a=$!
   $P -d rybel_s4 -v "isolation_sql=$isolation_sql" -v "operation=$operation" -v "target_user=$B" -v "initial_snapshot_sql=$snapshot" -v "action_sql=$(action_for "$operation" "$B")" -f "$EVIDENCE/concurrency_session.sql" >"$log_b" 2>&1 &

@@ -1,0 +1,5 @@
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+4668
+2
+
+96a34145-d08c-4018-bbc6-33db1c37dc11

@@ -1,0 +1,14 @@
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000a isolation= read committed
+4669
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+CONTEXT:  PL/pgSQL function assert_super_admin_remains(uuid) line 12 at RAISE
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3911
