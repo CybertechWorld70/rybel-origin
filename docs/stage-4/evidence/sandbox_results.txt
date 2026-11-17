@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 disposable PostgreSQL review
-UTC start: 2026-11-17T08:47:57Z
+UTC start: 2026-11-17T08:48:46Z
 No live database is used; operator script files are not executed.
 initdb: warning: enabling "trust" authentication for local connections
 initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
@@ -63,5 +63,5 @@ PASS | deletion | read committed | exactly one success; one active super remains
 PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
 PASS | deletion | serializable | both rejected before mutation; two active supers remain
 PASS | all security, profile, lifecycle, and genuine two-session checks passed
-UTC finish: 2026-11-17T08:48:13Z
+UTC finish: 2026-11-17T08:49:01Z
 Concurrency mechanism: super_admin role-row lock at READ COMMITTED; stricter isolation raises SQLSTATE 55000 before mutation and requires whole-transaction retry at READ COMMITTED.

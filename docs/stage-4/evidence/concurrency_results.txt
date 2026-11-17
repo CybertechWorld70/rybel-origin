@@ -1,36 +1,36 @@
 PASS | demotion | read committed | exactly one success; one active super remains
-  session A: committed without ERROR
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Operation would leave Rybel Origin without an active platform super administrator
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+  session B: committed without ERROR
 PASS | demotion | repeatable read | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | demotion | serializable | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | suspension | read committed | exactly one success; one active super remains
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Operation would leave Rybel Origin without an active platform super administrator
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
   session B: committed without ERROR
 PASS | suspension | repeatable read | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | suspension | serializable | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | revocation | read committed | exactly one success; one active super remains
   session A: committed without ERROR
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Operation would leave Rybel Origin without an active platform super administrator
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
 PASS | revocation | repeatable read | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | revocation | serializable | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | deletion | read committed | exactly one success; one active super remains
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Operation would leave Rybel Origin without an active platform super administrator
-  session B: committed without ERROR
+  session A: committed without ERROR
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
 PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
 PASS | deletion | serializable | both rejected before mutation; two active supers remain
-  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
-  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:10: ERROR:  Super-admin membership changes require READ COMMITTED isolation
+  session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+  session B: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
