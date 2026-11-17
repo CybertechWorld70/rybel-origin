@@ -1,0 +1,16 @@
+Rybel Origin Stage 4 disposable PostgreSQL review
+UTC start: 2026-11-17T08:47:31Z
+No live database is used; operator script files are not executed.
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+NOTICE:  database "rybel_s4" does not exist, skipping
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:8: NOTICE:  extension "pgcrypto" already exists, skipping
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:855: NOTICE:  identifier "Members read their organisations or platform readers read across tenants" will be truncated to "Members read their organisations or platform readers read acros"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:862: NOTICE:  identifier "Members read branches in their organisations or platform readers read across tenants" will be truncated to "Members read branches in their organisations or platform reader"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:866: NOTICE:  identifier "Users read own profile or platform membership readers read profiles" will be truncated to "Users read own profile or platform membership readers read prof"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:873: NOTICE:  identifier "Tenant members read their role definitions or platform readers read across tenants" will be truncated to "Tenant members read their role definitions or platform readers "
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:880: NOTICE:  identifier "Tenant members read role mappings or platform readers read across tenants" will be truncated to "Tenant members read role mappings or platform readers read acro"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:888: NOTICE:  identifier "Users read own organisation memberships or authorised readers read tenant rows" will be truncated to "Users read own organisation memberships or authorised readers r"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:892: NOTICE:  identifier "Users read own branch memberships or authorised readers read tenant rows" will be truncated to "Users read own branch memberships or authorised readers read te"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql:672: NOTICE:  trigger "rybel_origin_create_profile" for relation "auth.users" does not exist, skipping
+PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.11
