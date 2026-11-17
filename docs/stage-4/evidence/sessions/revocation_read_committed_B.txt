@@ -1,0 +1,5 @@
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+7797
+2
+
+ce2f519e-c91a-4d09-a858-cea3151f628d

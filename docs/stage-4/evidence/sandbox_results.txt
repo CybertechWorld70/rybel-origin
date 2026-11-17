@@ -1,0 +1,69 @@
+Rybel Origin Stage 4 disposable PostgreSQL review
+UTC start: 2026-11-17T08:52:32Z
+No live database is used; operator script files are not executed.
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+NOTICE:  database "rybel_s4" does not exist, skipping
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:8: NOTICE:  extension "pgcrypto" already exists, skipping
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:855: NOTICE:  identifier "Members read their organisations or platform readers read across tenants" will be truncated to "Members read their organisations or platform readers read acros"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:862: NOTICE:  identifier "Members read branches in their organisations or platform readers read across tenants" will be truncated to "Members read branches in their organisations or platform reader"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:866: NOTICE:  identifier "Users read own profile or platform membership readers read profiles" will be truncated to "Users read own profile or platform membership readers read prof"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:873: NOTICE:  identifier "Tenant members read their role definitions or platform readers read across tenants" will be truncated to "Tenant members read their role definitions or platform readers "
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:880: NOTICE:  identifier "Tenant members read role mappings or platform readers read across tenants" will be truncated to "Tenant members read role mappings or platform readers read acro"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:888: NOTICE:  identifier "Users read own organisation memberships or authorised readers read tenant rows" will be truncated to "Users read own organisation memberships or authorised readers r"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:892: NOTICE:  identifier "Users read own branch memberships or authorised readers read tenant rows" will be truncated to "Users read own branch memberships or authorised readers read te"
+psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql:672: NOTICE:  trigger "rybel_origin_create_profile" for relation "auth.users" does not exist, skipping
+PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.11
+PASS | forged audit function write denied | ERROR:  permission denied for function write_platform_audit
+PASS | direct audit insert denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit single delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit bulk delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit TRUNCATE denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit bulk delete remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit TRUNCATE blocked for table owner | ERROR:  TRUNCATE is prohibited on platform_audit_logs
+PASS | all audit probes left rows intact | 4
+PASS | support cannot invite itself as super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot demote a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot suspend a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot revoke a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot delete a super_admin | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000201 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000202 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000203 | ERROR:  permission denied for table platform_memberships
+PASS | plain user cannot invite through a non-super RPC | ERROR:  platform.memberships.manage is required
+PASS | no self-assigned membership was stored | 0
+PASS | anonymous membership read has no table privilege
+PASS | cross-user platform permission probe returns false
+PASS | cross-user tenant permission probe returns false
+PASS | tenant admin and forged compatibility flag grant no platform access | t|f|f|t
+PASS | bootstrap replay adds zero audit rows
+PASS | second bootstrap is refused after first super exists | ERROR:  Platform already bootstrapped; use invite and activate procedures
+PASS | system role super_admin is immutable | ERROR:  Seeded system platform role super_admin is immutable
+PASS | system role platform_support is immutable | ERROR:  Seeded system platform role platform_support is immutable
+PASS | system role platform_auditor is immutable | ERROR:  Seeded system platform role platform_auditor is immutable
+PASS | operator revocation ignores spoofed UUID and records session identity | |postgres
+PASS | operator audit actor is null with verified database_session source | |database_session|postgres
+PASS | revoked membership cannot be reactivated | ERROR:  Membership is absent, already active, or terminally revoked
+PASS | signup creates sanitized profile with no default platform flag | Synthetic User|08000000000|new@example.test|f
+PASS | signup creates no platform or tenant membership | 0|0
+PASS | repeated auth trigger remains duplicate-free and does not overwrite profile | 1|Synthetic User
+PASS | non-object optional metadata is safe | 1
+PASS | synthetic signup trigger failure is surfaced | ERROR:  synthetic signup failure
+PASS | failed signup rolls back auth identity and profile | 0|0
+PASS | demotion | read committed | exactly one success; one active super remains
+PASS | demotion | repeatable read | both rejected before mutation; two active supers remain
+PASS | demotion | serializable | both rejected before mutation; two active supers remain
+PASS | suspension | read committed | exactly one success; one active super remains
+PASS | suspension | repeatable read | both rejected before mutation; two active supers remain
+PASS | suspension | serializable | both rejected before mutation; two active supers remain
+PASS | revocation | read committed | exactly one success; one active super remains
+PASS | revocation | repeatable read | both rejected before mutation; two active supers remain
+PASS | revocation | serializable | both rejected before mutation; two active supers remain
+PASS | deletion | read committed | exactly one success; one active super remains
+PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
+PASS | deletion | serializable | both rejected before mutation; two active supers remain
+PASS | all security, profile, lifecycle, and genuine two-session checks passed
+UTC finish: 2026-11-17T08:52:48Z
+Concurrency mechanism: super_admin role-row lock at READ COMMITTED; stricter isolation raises SQLSTATE 55000 before mutation and requires whole-transaction retry at READ COMMITTED.

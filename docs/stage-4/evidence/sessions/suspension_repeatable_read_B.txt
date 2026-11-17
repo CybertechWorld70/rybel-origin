@@ -1,0 +1,17 @@
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000b isolation= repeatable read
+7731
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3911
