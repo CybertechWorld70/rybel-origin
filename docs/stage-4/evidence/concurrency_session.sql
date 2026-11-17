@@ -7,5 +7,5 @@ begin isolation level :isolation_sql;
 select pg_backend_pid() as backend_pid;
 :initial_snapshot_sql
 select pg_sleep(0.75);
-:action_sql
+:action_sql;
 commit;

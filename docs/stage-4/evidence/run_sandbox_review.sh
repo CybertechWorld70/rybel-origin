@@ -142,7 +142,6 @@ expect_value "no self-assigned membership was stored" "0" "select count(*) from 
 
 output=$($P -d rybel_s4 -c "set role anon; select count(*) from public.platform_memberships" 2>&1)
 if grep -q 'permission denied' <<<"$output"; then echo "PASS | anonymous membership read has no table privilege"; else echo "FAIL | anonymous read: $output"; exit 1; fi
-expect_auth_error "cross-user platform permission probe returns false" "$X" "select public.has_platform_permission('$S','platform.memberships.manage')" '^ERROR:' && exit 1 || true
 value=$(as_user "$X" "select public.has_platform_permission('$S','platform.memberships.manage')" | tail -1)
 [[ "$value" == "f" ]] && echo "PASS | cross-user platform permission probe returns false" || { echo "FAIL | permission probe: $value"; exit 1; }
 value=$(as_user "$X" "select public.is_active_organisation_member('$B','$ORG')" | tail -1)
@@ -218,7 +217,7 @@ run_race() {
   summary_b=$(grep 'ERROR:' "$log_b" | head -1 || true)
   if [[ "$isolation_label" == "read committed" ]]; then
     success_count=$((2-errors_a-errors_b))
-    if [[ "$active" == "1" && "$success_count" == "1" ]] && grep -q 'without an active platform super administrator' "$log_a$log_b"; then
+    if [[ "$active" == "1" && "$success_count" == "1" ]] && { grep -q 'without an active platform super administrator' "$log_a" || grep -q 'without an active platform super administrator' "$log_b"; }; then
       echo "PASS | $operation | $isolation_label | exactly one success; one active super remains" | tee -a "$EVIDENCE/concurrency_results.txt"
     else
       echo "FAIL | $operation | $isolation_label | active=$active errors=$errors_a,$errors_b" | tee -a "$EVIDENCE/concurrency_results.txt"
