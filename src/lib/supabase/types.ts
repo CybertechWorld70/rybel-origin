@@ -199,6 +199,8 @@ export interface Database {
         last_activated_at: string | null;
         revoked_at: string | null;
         revoked_by: string | null;
+        /** Verified database session identity when no auth user actor exists. */
+        revoked_by_operator: string | null;
         created_at: string;
         updated_at: string;
       }, {
@@ -211,6 +213,7 @@ export interface Database {
         last_activated_at?: string | null;
         revoked_at?: string | null;
         revoked_by?: string | null;
+        revoked_by_operator?: string | null;
         created_at?: string;
         updated_at?: string;
       }>;
@@ -240,6 +243,7 @@ export interface Database {
       invite_platform_membership: Function<{ _user_id: string; _role_key: string }, string>;
       activate_platform_membership: Function<{ _membership_id: string }, string>;
       suspend_platform_membership: Function<{ _membership_id: string }, string>;
+      change_platform_membership_role: Function<{ _membership_id: string; _role_key: string }, string>;
       revoke_platform_membership: Function<{ _membership_id: string; _actor_id?: string | null }, string>;
       bootstrap_platform_super_admin: Function<{ _user_id: string }, string>;
       decommission_platform_account: Function<{ _user_id: string; _actor_id?: string | null }, number>;
