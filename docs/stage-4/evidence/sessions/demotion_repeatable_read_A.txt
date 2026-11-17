@@ -1,5 +1,5 @@
 SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000a isolation= repeatable read
-4699
+7633
 2
 
 psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation

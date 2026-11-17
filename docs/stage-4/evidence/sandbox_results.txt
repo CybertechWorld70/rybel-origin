@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 disposable PostgreSQL review
-UTC start: 2026-11-17T08:48:46Z
+UTC start: 2026-11-17T08:52:32Z
 No live database is used; operator script files are not executed.
 initdb: warning: enabling "trust" authentication for local connections
 initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
@@ -26,11 +26,13 @@ PASS | audit TRUNCATE blocked for table owner | ERROR:  TRUNCATE is prohibited o
 PASS | all audit probes left rows intact | 4
 PASS | support cannot invite itself as super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
 PASS | support cannot demote a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot suspend a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
 PASS | support cannot revoke a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
 PASS | support cannot delete a super_admin | ERROR:  permission denied for table platform_memberships
 PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000201 | ERROR:  permission denied for table platform_memberships
 PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000202 | ERROR:  permission denied for table platform_memberships
 PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000203 | ERROR:  permission denied for table platform_memberships
+PASS | plain user cannot invite through a non-super RPC | ERROR:  platform.memberships.manage is required
 PASS | no self-assigned membership was stored | 0
 PASS | anonymous membership read has no table privilege
 PASS | cross-user platform permission probe returns false
@@ -63,5 +65,5 @@ PASS | deletion | read committed | exactly one success; one active super remains
 PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
 PASS | deletion | serializable | both rejected before mutation; two active supers remain
 PASS | all security, profile, lifecycle, and genuine two-session checks passed
-UTC finish: 2026-11-17T08:49:01Z
+UTC finish: 2026-11-17T08:52:48Z
 Concurrency mechanism: super_admin role-row lock at READ COMMITTED; stricter isolation raises SQLSTATE 55000 before mutation and requires whole-transaction retry at READ COMMITTED.

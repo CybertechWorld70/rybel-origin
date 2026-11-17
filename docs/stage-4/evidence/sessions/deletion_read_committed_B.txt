@@ -1,5 +1,5 @@
 SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000b isolation= read committed
-4963
+7896
 2
 
 psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
