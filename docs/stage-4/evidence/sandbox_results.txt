@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 disposable PostgreSQL review
-UTC start: 2026-11-17T08:47:31Z
+UTC start: 2026-11-17T08:47:48Z
 No live database is used; operator script files are not executed.
 initdb: warning: enabling "trust" authentication for local connections
 initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
@@ -14,3 +14,21 @@ psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Co
 psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:892: NOTICE:  identifier "Users read own branch memberships or authorised readers read tenant rows" will be truncated to "Users read own branch memberships or authorised readers read te"
 psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql:672: NOTICE:  trigger "rybel_origin_create_profile" for relation "auth.users" does not exist, skipping
 PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.11
+PASS | forged audit function write denied | ERROR:  permission denied for function write_platform_audit
+PASS | direct audit insert denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit single delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit bulk delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit TRUNCATE denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit bulk delete remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit TRUNCATE blocked for table owner | ERROR:  TRUNCATE is prohibited on platform_audit_logs
+PASS | all audit probes left rows intact | 4
+PASS | support cannot invite itself as super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot demote a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot revoke a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot delete a super_admin | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000201 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000202 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000203 | ERROR:  permission denied for table platform_memberships
+PASS | no self-assigned membership was stored | 0
