@@ -66,11 +66,11 @@ Hosted database roles may be shared (for example `postgres` or a service role), 
 
 `rybel_origin_create_profile` runs after `auth.users` insertion and inserts only `public.users`. It does not create platform, organisation, or branch access and leaves the compatibility flag false. Optional full name, phone, and avatar metadata are trimmed and bounded; non-object metadata becomes an empty object. `ON CONFLICT (id) DO NOTHING` prevents duplicate profile rows without overwriting an existing profile.
 
-Tests covered normal metadata, malformed metadata, repeated auth-trigger execution, absence of default memberships, and a synthetic second-trigger failure that rolled back both the auth identity and profile.
+Tests covered normal metadata, malformed metadata, hostile role/admin/organisation metadata (all ignored), repeated auth-trigger execution, absence of default memberships, and a synthetic second-trigger failure that rolled back both the auth identity and profile.
 
 ## Actual test results
 
-- Full Vitest run: **39/39 tests passed** in 4 files. This retains all 24 pre-Stage-4 tests and adds 15 Migration 0003 regression tests. Raw output: `evidence/vitest_results.txt`.
+- Full Vitest run: **40/40 tests passed** in 4 files. This retains all 24 pre-Stage-4 tests and adds 16 Migration 0003 regression tests. Raw output: `evidence/vitest_results.txt`.
 - Disposable PostgreSQL 17.11 harness: **all probes passed**, including 12 genuine two-session races. Raw output: `evidence/sandbox_results.txt`.
 - The harness recreates hosting-like default table/function privileges before applying 0001, 0002, and 0003 in order. It invokes underlying procedures only; it never runs either operator script file.
 - Timestamped copies compare byte-for-byte with the canonical staged files. Full hashes: `evidence/migration_checksums.txt`.
