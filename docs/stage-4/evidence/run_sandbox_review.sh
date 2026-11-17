@@ -89,7 +89,7 @@ as_user() {
 
 expect_auth_error() {
   local label=$1 user=$2 sql=$3 pattern=$4 output
-  output=$(as_user "$user" "$sql")
+  output=$(as_user "$user" "$sql" || true)
   if grep -Eq "$pattern" <<<"$output"; then
     echo "PASS | $label | $(grep -E 'ERROR:' <<<"$output" | head -1)"
   else
@@ -100,7 +100,7 @@ expect_auth_error() {
 
 expect_operator_error() {
   local label=$1 sql=$2 pattern=$3 output
-  output=$($P -d rybel_s4 -c "$sql" 2>&1)
+  output=$($P -d rybel_s4 -c "$sql" 2>&1 || true)
   if grep -Eq "$pattern" <<<"$output"; then
     echo "PASS | $label | $(grep -E 'ERROR:' <<<"$output" | head -1)"
   else
