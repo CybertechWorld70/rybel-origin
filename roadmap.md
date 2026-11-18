@@ -20,6 +20,7 @@
 - [x] Prepare checksum-verified timestamped migration artifacts without applying them or creating conflicting live definitions
 - [x] Add regression tests and a real multi-session PostgreSQL harness for lifecycle races, audit protection, profiles, and authorization independence
 - [x] Record SQL, session output, checksums, and a development-database preparation plan; identify unresolved environment/operator approvals
+- [x] Generate and verify the four requested Stage 4 completion, traceability, test, and concurrency evidence reports
 
 ## External approvals before hosted development testing
 - [ ] Nominate and approve a dedicated development project, its operator, and the first synthetic super administrator (blocked: user nomination and written approval)
