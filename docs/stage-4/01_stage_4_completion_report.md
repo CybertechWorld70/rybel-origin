@@ -134,13 +134,14 @@ This is a hosting-like simulation, not verification of the current grants on any
 
 ## 10. Files created or updated
 
-### Created for this evidence-package request on 2026-11-18
+### Created or updated for this evidence-package request on 2026-11-18
 
 - `docs/stage-4/01_stage_4_completion_report.md`
 - `docs/stage-4/02_security_hardening_assessment.md`
 - `docs/stage-4/03_test_and_validation_report.md`
 - `docs/stage-4/04_concurrency_validation_report.md`
 - `docs/stage-4/evidence/vitest_verbose_results.txt` — fresh verbose 40-test output
+- `docs/stage-4/evidence/README.md` — index updated with the fresh verbose test evidence
 - `roadmap.md` — evidence-package task tracking
 
 ### Existing Stage 4 implementation and evidence used
