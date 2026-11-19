@@ -1,11 +1,82 @@
-# Recorded 2026-11-17T08:49:13Z; disposable testing only, no live database used.
-8aba70c45a62211312c56e37b1002c3be849044ee3cafb4d5e20d91264653d7e  supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql
-168dc87aaf85beec169d726eb7c3878837f06e2ca1d1f7eae36147d25ac926af  supabase/staging/Rybel_Origin_Migration_0001_Notes.txt
-2af8f905bf48e01c1ffb303f35dbf5430c1b71f073300fdaef95fb8733738eca  supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql
-30f66e976d1153b3ed36e5b22aaa54ce46f5dccf4d07da95ed2f821627d06cfd  supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql
-adb096563c011d11da197f29e59ecc62fb07865dc0b921b1fd1b85c87fa653be  supabase/staging/proposed/PROPOSED_Rybel_Origin_Migration_0003_Stage3_Hardening.sql
-cafb427b1cca0155d6c904a176b8d2b06b53c2173780d95b13c2108d0f3bfaeb  supabase/staging/bootstrap_platform_super_admin.sql
-b79ae5fe3b002be7ab87d937e5f16e3793116b95cbd3d1a9a371383692d917ab  supabase/staging/decommission_platform_account.sql
-8aba70c45a62211312c56e37b1002c3be849044ee3cafb4d5e20d91264653d7e  supabase/staging/tracked/20261117000001_foundation_access_control.sql
-2af8f905bf48e01c1ffb303f35dbf5430c1b71f073300fdaef95fb8733738eca  supabase/staging/tracked/20261117000002_platform_access_control.sql
-30f66e976d1153b3ed36e5b22aaa54ce46f5dccf4d07da95ed2f821627d06cfd  supabase/staging/tracked/20261117000003_security_hardening.sql
+Rybel Origin Stage 4 - Migration integrity report
+Computed: 2026-11-19T18:45:01Z with Python hashlib.sha256 over the actual file bytes on disk.
+Comparisons: (1) 2026-11-17T08:49:13Z values recorded in the previous version of this file; (2) supabase/staging/tracked/SHA256SUMS;
+(3) SHA-256 of the file bytes as first committed to git (git show <first commit>:<path>), and the number of commits touching the path.
+No database was accessed. No migration or operator script was executed.
+
+[Migration 0001 (staged)]
+  path:      supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql
+  sha256:    8aba70c45a62211312c56e37b1002c3be849044ee3cafb4d5e20d91264653d7e
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (c3a0824 2026-11-12T12:29:42Z): MATCH; commits touching file: 1
+
+[Migration 0001 notes (staged)]
+  path:      supabase/staging/Rybel_Origin_Migration_0001_Notes.txt
+  sha256:    168dc87aaf85beec169d726eb7c3878837f06e2ca1d1f7eae36147d25ac926af
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (c3a0824 2026-11-12T12:29:42Z): MATCH; commits touching file: 1
+
+[Migration 0002 (staged)]
+  path:      supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql
+  sha256:    2af8f905bf48e01c1ffb303f35dbf5430c1b71f073300fdaef95fb8733738eca
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (e89039a 2026-11-12T14:26:56Z): MISMATCH; commits touching file: 4
+  last modifying commit: 3f1866a 2026-11-12T14:30:19Z (current bytes are the content committed there)
+
+[Migration 0003 (staged)]
+  path:      supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql
+  sha256:    30f66e976d1153b3ed36e5b22aaa54ce46f5dccf4d07da95ed2f821627d06cfd
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (886a589 2026-11-17T08:45:17Z): MATCH; commits touching file: 1
+
+[Migration 0001 (tracked copy)]
+  path:      supabase/staging/tracked/20261117000001_foundation_access_control.sql
+  sha256:    8aba70c45a62211312c56e37b1002c3be849044ee3cafb4d5e20d91264653d7e
+  vs recorded 2026-11-17: NOT RECORDED
+  vs tracked SHA256SUMS:  MATCH
+  vs first git commit (69ce128 2026-11-17T08:49:15Z): MATCH; commits touching file: 1
+
+[Migration 0002 (tracked copy)]
+  path:      supabase/staging/tracked/20261117000002_platform_access_control.sql
+  sha256:    2af8f905bf48e01c1ffb303f35dbf5430c1b71f073300fdaef95fb8733738eca
+  vs recorded 2026-11-17: NOT RECORDED
+  vs tracked SHA256SUMS:  MATCH
+  vs first git commit (69ce128 2026-11-17T08:49:15Z): MATCH; commits touching file: 1
+
+[Migration 0003 (tracked copy)]
+  path:      supabase/staging/tracked/20261117000003_security_hardening.sql
+  sha256:    30f66e976d1153b3ed36e5b22aaa54ce46f5dccf4d07da95ed2f821627d06cfd
+  vs recorded 2026-11-17: NOT RECORDED
+  vs tracked SHA256SUMS:  MATCH
+  vs first git commit (69ce128 2026-11-17T08:49:15Z): MATCH; commits touching file: 1
+
+[Operator script: bootstrap]
+  path:      supabase/staging/bootstrap_platform_super_admin.sql
+  sha256:    cafb427b1cca0155d6c904a176b8d2b06b53c2173780d95b13c2108d0f3bfaeb
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (db6c7e2 2026-11-12T14:27:19Z): MATCH; commits touching file: 1
+
+[Operator script: decommission]
+  path:      supabase/staging/decommission_platform_account.sql
+  sha256:    b79ae5fe3b002be7ab87d937e5f16e3793116b95cbd3d1a9a371383692d917ab
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (db6c7e2 2026-11-12T14:27:19Z): MATCH; commits touching file: 1
+
+[Stage 3 draft 0003 (preserved, not used)]
+  path:      supabase/staging/proposed/PROPOSED_Rybel_Origin_Migration_0003_Stage3_Hardening.sql
+  sha256:    adb096563c011d11da197f29e59ecc62fb07865dc0b921b1fd1b85c87fa653be
+  vs recorded 2026-11-17: NOT RECORDED
+  vs first git commit (950c6bf 2026-11-14T09:34:35Z): MATCH; commits touching file: 1
+
+Staged vs tracked copy byte comparison:
+  supabase/staging/Rybel_Origin_Migration_0001_Foundation_Access_Control.sql  <->  supabase/staging/tracked/20261117000001_foundation_access_control.sql: IDENTICAL
+  supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql  <->  supabase/staging/tracked/20261117000002_platform_access_control.sql: IDENTICAL
+  supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql  <->  supabase/staging/tracked/20261117000003_security_hardening.sql: IDENTICAL
+
+Historical integrity limits:
+  - Earliest verifiable baseline is the first git commit of each file in this repository. Bytes of the files as originally supplied
+    by the user before they were committed cannot be independently re-verified here; no externally published checksum exists.
+  - Migration 0002 shows MISMATCH against its first commit because it was revised in 4 commits during Stage 2 authoring
+    (2026-11-12 14:26-14:30 UTC, before Stage 2 was reported complete). Its current bytes equal the final Stage 2 commit and the
+    2026-11-17 recorded value, and it has not been modified since. This is disclosed, not hidden.
+  - The tracked copies and SHA256SUMS were created in Stage 4 from the staged files; they prove consistency, not provenance.

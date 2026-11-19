@@ -1,3 +1,557 @@
+Rybel Origin Stage 4 - Consolidated concurrency results
+Consolidated: 2026-11-19T18:45:01Z by consolidate_evidence.py from sessions/*.txt and the raw harness summary below.
+Environment: disposable PostgreSQL 17 cluster (Unix socket under /tmp only), synthetic users. No live/hosted database.
+Setup per race: two active super admins (user ...0a = Session A target, ...0b = Session B target).
+Each session: BEGIN ISOLATION LEVEL <x>; SELECT pg_backend_pid(); snapshot count of active supers; pg_sleep(0.75); action; COMMIT.
+Both psql processes are launched in the background back-to-back and awaited together (run_sandbox_review.sh run_race).
+Overlap evidence: distinct backend PIDs, and both sessions' in-transaction snapshot read 2 active supers before either mutated,
+inside a 0.75 s sleep window. Logs carry no per-statement wall-clock timestamps, so the exact overlap interval is
+INDICATED BY EVIDENCE but not independently timestamp-verified.
+
+SUMMARY
+PASS | demotion   | read committed  | remaining=1 | overlap=INDICATED
+PASS | demotion   | repeatable read | remaining=2 | overlap=INDICATED
+PASS | demotion   | serializable    | remaining=2 | overlap=INDICATED
+PASS | suspension | read committed  | remaining=1 | overlap=INDICATED
+PASS | suspension | repeatable read | remaining=2 | overlap=INDICATED
+PASS | suspension | serializable    | remaining=2 | overlap=INDICATED
+PASS | revocation | read committed  | remaining=1 | overlap=INDICATED
+PASS | revocation | repeatable read | remaining=2 | overlap=INDICATED
+PASS | revocation | serializable    | remaining=2 | overlap=INDICATED
+PASS | deletion   | read committed  | remaining=1 | overlap=INDICATED
+PASS | deletion   | repeatable read | remaining=2 | overlap=INDICATED
+PASS | deletion   | serializable    | remaining=2 | overlap=INDICATED
+Totals: 12 PASS / 0 FAIL / 0 NOT VERIFIED
+
+=== DEMOTION - READ COMMITTED ===
+Isolation level: READ COMMITTED
+Session A operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0a)
+Session B operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+Session B result: committed without ERROR
+Genuine overlap: INDICATED (distinct PIDs 1563/1564; both snapshots = 2/2 before mutation)
+SQL errors / serialization: one session raised P0001 last-super-admin guard; the other committed; no 40001 serialization failure
+Retry behaviour: no retry required; the losing session is a correct business-rule rejection, not retryable
+Final active super administrators: 1
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: exactly one success; one active super remains)
+Raw logs: docs/stage-4/evidence/sessions/demotion_read_committed_A.txt , docs/stage-4/evidence/sessions/demotion_read_committed_B.txt
+--- Session A raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000a isolation= read committed
+1563
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+CONTEXT:  PL/pgSQL function assert_super_admin_remains(uuid) line 12 at RAISE
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+1564
+2
+
+748dafd5-4b3c-4d0f-9343-b5ea2cc0a88c
+
+=== DEMOTION - REPEATABLE READ ===
+Isolation level: REPEATABLE READ
+Session A operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0a)
+Session B operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1595/1594; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/demotion_repeatable_read_A.txt , docs/stage-4/evidence/sessions/demotion_repeatable_read_B.txt
+--- Session A raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000a isolation= repeatable read
+1595
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000b isolation= repeatable read
+1594
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== DEMOTION - SERIALIZABLE ===
+Isolation level: SERIALIZABLE
+Session A operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0a)
+Session B operation: change_platform_membership_role(<own super_admin membership>, 'platform_support') (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1628/1629; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/demotion_serializable_A.txt , docs/stage-4/evidence/sessions/demotion_serializable_B.txt
+--- Session A raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000a isolation= serializable
+1628
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= demotion target= 10000000-0000-4000-8000-00000000000b isolation= serializable
+1629
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set platform_role_id = new_role_id
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function change_platform_membership_role(uuid,text) line 19 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== SUSPENSION - READ COMMITTED ===
+Isolation level: READ COMMITTED
+Session A operation: suspend_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: suspend_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: committed without ERROR
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+Genuine overlap: INDICATED (distinct PIDs 1660/1661; both snapshots = 2/2 before mutation)
+SQL errors / serialization: one session raised P0001 last-super-admin guard; the other committed; no 40001 serialization failure
+Retry behaviour: no retry required; the losing session is a correct business-rule rejection, not retryable
+Final active super administrators: 1
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: exactly one success; one active super remains)
+Raw logs: docs/stage-4/evidence/sessions/suspension_read_committed_A.txt , docs/stage-4/evidence/sessions/suspension_read_committed_B.txt
+--- Session A raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000a isolation= read committed
+1660
+2
+
+500dd931-5949-4093-ba53-8cc7c33e7e41
+--- Session B raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+1661
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+CONTEXT:  PL/pgSQL function assert_super_admin_remains(uuid) line 12 at RAISE
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== SUSPENSION - REPEATABLE READ ===
+Isolation level: REPEATABLE READ
+Session A operation: suspend_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: suspend_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1694/1695; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/suspension_repeatable_read_A.txt , docs/stage-4/evidence/sessions/suspension_repeatable_read_B.txt
+--- Session A raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000a isolation= repeatable read
+1694
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000b isolation= repeatable read
+1695
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== SUSPENSION - SERIALIZABLE ===
+Isolation level: SERIALIZABLE
+Session A operation: suspend_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: suspend_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1726/1727; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/suspension_serializable_A.txt , docs/stage-4/evidence/sessions/suspension_serializable_B.txt
+--- Session A raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000a isolation= serializable
+1726
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= suspension target= 10000000-0000-4000-8000-00000000000b isolation= serializable
+1727
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'suspended'
+  where m.id = _membership_id and m.status = 'active'
+  returning m.user_id"
+PL/pgSQL function suspend_platform_membership(uuid) line 9 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== REVOCATION - READ COMMITTED ===
+Isolation level: READ COMMITTED
+Session A operation: revoke_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: revoke_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+Session B result: committed without ERROR
+Genuine overlap: INDICATED (distinct PIDs 1759/1760; both snapshots = 2/2 before mutation)
+SQL errors / serialization: one session raised P0001 last-super-admin guard; the other committed; no 40001 serialization failure
+Retry behaviour: no retry required; the losing session is a correct business-rule rejection, not retryable
+Final active super administrators: 1
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: exactly one success; one active super remains)
+Raw logs: docs/stage-4/evidence/sessions/revocation_read_committed_A.txt , docs/stage-4/evidence/sessions/revocation_read_committed_B.txt
+--- Session A raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000a isolation= read committed
+1759
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+CONTEXT:  PL/pgSQL function assert_super_admin_remains(uuid) line 12 at RAISE
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'revoked',
+      revoked_at = now(),
+      revoked_by = actor,
+      revoked_by_operator = operator_name
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+1760
+2
+
+f9e07cda-7b9c-44c0-bed7-0abf476eb2d6
+
+=== REVOCATION - REPEATABLE READ ===
+Isolation level: REPEATABLE READ
+Session A operation: revoke_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: revoke_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1792/1791; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/revocation_repeatable_read_A.txt , docs/stage-4/evidence/sessions/revocation_repeatable_read_B.txt
+--- Session A raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000a isolation= repeatable read
+1792
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'revoked',
+      revoked_at = now(),
+      revoked_by = actor,
+      revoked_by_operator = operator_name
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000b isolation= repeatable read
+1791
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'revoked',
+      revoked_at = now(),
+      revoked_by = actor,
+      revoked_by_operator = operator_name
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== REVOCATION - SERIALIZABLE ===
+Isolation level: SERIALIZABLE
+Session A operation: revoke_platform_membership(<own super_admin membership>) (target ...0a)
+Session B operation: revoke_platform_membership(<own super_admin membership>) (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1825/1824; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/revocation_serializable_A.txt , docs/stage-4/evidence/sessions/revocation_serializable_B.txt
+--- Session A raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000a isolation= serializable
+1825
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'revoked',
+      revoked_at = now(),
+      revoked_by = actor,
+      revoked_by_operator = operator_name
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000b isolation= serializable
+1824
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 63 at PERFORM
+SQL statement "update public.platform_memberships m
+  set status = 'revoked',
+      revoked_at = now(),
+      revoked_by = actor,
+      revoked_by_operator = operator_name
+  where m.id = _membership_id and m.status <> 'revoked'
+  returning m.user_id"
+PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== DELETION - READ COMMITTED ===
+Isolation level: READ COMMITTED
+Session A operation: DELETE FROM platform_memberships WHERE user_id = user ...0a (target ...0a)
+Session B operation: DELETE FROM platform_memberships WHERE user_id = user ...0b (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+Session B result: committed without ERROR
+Genuine overlap: INDICATED (distinct PIDs 1857/1858; both snapshots = 2/2 before mutation)
+SQL errors / serialization: one session raised P0001 last-super-admin guard; the other committed; no 40001 serialization failure
+Retry behaviour: no retry required; the losing session is a correct business-rule rejection, not retryable
+Final active super administrators: 1
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: exactly one success; one active super remains)
+Raw logs: docs/stage-4/evidence/sessions/deletion_read_committed_A.txt , docs/stage-4/evidence/sessions/deletion_read_committed_B.txt
+--- Session A raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000a isolation= read committed
+1857
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
+CONTEXT:  PL/pgSQL function assert_super_admin_remains(uuid) line 12 at RAISE
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 43 at PERFORM
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000b isolation= read committed
+1858
+2
+
+=== DELETION - REPEATABLE READ ===
+Isolation level: REPEATABLE READ
+Session A operation: DELETE FROM platform_memberships WHERE user_id = user ...0a (target ...0a)
+Session B operation: DELETE FROM platform_memberships WHERE user_id = user ...0b (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1889/1890; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/deletion_repeatable_read_A.txt , docs/stage-4/evidence/sessions/deletion_repeatable_read_B.txt
+--- Session A raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000a isolation= repeatable read
+1889
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 43 at PERFORM
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000b isolation= repeatable read
+1890
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 43 at PERFORM
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+=== DELETION - SERIALIZABLE ===
+Isolation level: SERIALIZABLE
+Session A operation: DELETE FROM platform_memberships WHERE user_id = user ...0a (target ...0a)
+Session B operation: DELETE FROM platform_memberships WHERE user_id = user ...0b (target ...0b)
+Session A result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Session B result: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+Genuine overlap: INDICATED (distinct PIDs 1923/1924; both snapshots = 2/2 before mutation)
+SQL errors / serialization: SQLSTATE 55000 isolation guard in both sessions (raised before mutation; not a PostgreSQL 40001 serialization failure)
+Retry behaviour: HINT instructs whole-transaction rollback and retry at READ COMMITTED; the harness did NOT perform the retry (retry path not exercised)
+Final active super administrators: 2
+Last-super-admin invariant preserved: YES
+Verdict: PASS  (harness note: both rejected before mutation; two active supers remain)
+Raw logs: docs/stage-4/evidence/sessions/deletion_serializable_A.txt , docs/stage-4/evidence/sessions/deletion_serializable_B.txt
+--- Session A raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000a isolation= serializable
+1923
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 43 at PERFORM
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+--- Session B raw ---
+SESSION operation= deletion target= 10000000-0000-4000-8000-00000000000b isolation= serializable
+1924
+2
+
+psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
+HINT:  Roll back and retry the entire transaction at READ COMMITTED; do not retry only the failed statement.
+CONTEXT:  PL/pgSQL function lock_super_admin_role() line 4 at RAISE
+SQL statement "SELECT public.lock_super_admin_role()"
+PL/pgSQL function assert_super_admin_remains(uuid) line 3 at PERFORM
+SQL statement "SELECT public.assert_super_admin_remains(old.id)"
+PL/pgSQL function guard_platform_membership() line 43 at PERFORM
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+
+===== RAW HARNESS OUTPUT (verbatim, unedited) =====
 PASS | demotion | read committed | exactly one success; one active super remains
   session A: psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  P0001: Operation would leave Rybel Origin without an active platform super administrator
   session B: committed without ERROR

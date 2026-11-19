@@ -1,3 +1,95 @@
+Rybel Origin Stage 4 - Consolidated database sandbox results
+Consolidated: 2026-11-19T18:45:01Z by consolidate_evidence.py from the raw harness output embedded below.
+SCOPE: DIRECT DATABASE VALIDATION (psql against disposable PostgreSQL). Application-level tests are separate: see vitest_results.txt.
+Run window (UTC): 2026-11-19T18:33:32Z -> 2026-11-19T18:33:46Z
+PostgreSQL version: 17.12
+Sandbox configuration: fresh initdb cluster run as unprivileged uid 65534, Unix socket only (listen_addresses=''), port 55434,
+  trust auth on local socket, database rybel_s4 recreated per run, cluster stopped on exit. No network listener, no hosted project.
+Roles used: postgres (owner / direct operator), anon, authenticated, service_role (BYPASSRLS) created NOLOGIN; caller identity
+  simulated with SET ROLE plus request.jwt.claim.sub / request.jwt.claim.role settings read by stub auth.uid()/auth.role().
+Database privileges: hosting-like defaults simulated - USAGE on public and ALTER DEFAULT PRIVILEGES granting ALL on tables and
+  functions to anon/authenticated/service_role BEFORE migrations, so Migration 0003 revocations are tested against permissive defaults.
+Auth schema: minimal stub auth.users table plus auth.uid()/auth.role() functions (not the real hosted Auth implementation).
+RLS configuration: enabled by Migrations 0001-0003 as written; verified indirectly through the denial probes below
+  (no separate pg_policies dump is captured in this run).
+Migrations applied (disposable only): 0001, 0002 (unchanged), staged 0003 - in that order. Operator script files were NOT executed;
+  bootstrap was exercised only via the public.bootstrap_platform_super_admin() function inside the disposable database.
+
+--- Migration validation ---
+PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.12
+
+--- Audit log protections ---
+PASS | forged audit function write denied | ERROR:  permission denied for function write_platform_audit
+PASS | direct audit insert denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit single delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit bulk delete denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit TRUNCATE denied | ERROR:  permission denied for table platform_audit_logs
+PASS | audit update remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit bulk delete remains append-only for table owner | ERROR:  Platform audit logs are append-only
+PASS | audit TRUNCATE blocked for table owner | ERROR:  TRUNCATE is prohibited on platform_audit_logs
+PASS | all audit probes left rows intact | 4
+PASS | bootstrap replay adds zero audit rows
+PASS | system role platform_auditor is immutable | ERROR:  Seeded system platform role platform_auditor is immutable
+PASS | operator audit actor is null with verified database_session source | |database_session|postgres
+
+--- Platform membership security ---
+PASS | support cannot invite itself as super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot demote a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot suspend a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot revoke a super_admin | ERROR:  Only a platform super administrator or service operator may manage super_admin memberships
+PASS | support cannot delete a super_admin | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000201 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000202 | ERROR:  permission denied for table platform_memberships
+PASS | pending self-assignment denied for role 00000000-0000-4000-8000-000000000203 | ERROR:  permission denied for table platform_memberships
+PASS | plain user cannot invite through a non-super RPC | ERROR:  platform.memberships.manage is required
+PASS | no self-assigned membership was stored | 0
+PASS | anonymous membership read has no table privilege
+PASS | cross-user platform permission probe returns false
+PASS | cross-user tenant permission probe returns false
+PASS | operator revocation ignores spoofed UUID and records session identity | |postgres
+PASS | operator audit actor is null with verified database_session source | |database_session|postgres
+PASS | revoked membership cannot be reactivated | ERROR:  Membership is absent, already active, or terminally revoked
+
+--- Tenant / platform independence ---
+PASS | tenant admin and forged compatibility flag grant no platform access | t|f|f|t
+
+--- Bootstrap behaviour ---
+PASS | bootstrap replay adds zero audit rows
+PASS | second bootstrap is refused after first super exists | ERROR:  Platform already bootstrapped; use invite and activate procedures
+
+--- System role protection ---
+PASS | system role super_admin is immutable | ERROR:  Seeded system platform role super_admin is immutable
+PASS | system role platform_support is immutable | ERROR:  Seeded system platform role platform_support is immutable
+PASS | system role platform_auditor is immutable | ERROR:  Seeded system platform role platform_auditor is immutable
+
+--- Profile creation on signup ---
+PASS | signup creates sanitized profile with no default platform flag | Synthetic User|08000000000|new@example.test|f
+PASS | signup creates no platform or tenant membership | 0|0
+PASS | repeated auth trigger remains duplicate-free and does not overwrite profile | 1|Synthetic User
+PASS | non-object optional metadata is safe | 1
+PASS | synthetic signup trigger failure is surfaced | ERROR:  synthetic signup failure
+PASS | failed signup rolls back auth identity and profile | 0|0
+
+--- Concurrency (detail in concurrency_results.txt) ---
+PASS | demotion | read committed | exactly one success; one active super remains
+PASS | demotion | repeatable read | both rejected before mutation; two active supers remain
+PASS | demotion | serializable | both rejected before mutation; two active supers remain
+PASS | suspension | read committed | exactly one success; one active super remains
+PASS | suspension | repeatable read | both rejected before mutation; two active supers remain
+PASS | suspension | serializable | both rejected before mutation; two active supers remain
+PASS | revocation | read committed | exactly one success; one active super remains
+PASS | revocation | repeatable read | both rejected before mutation; two active supers remain
+PASS | revocation | serializable | both rejected before mutation; two active supers remain
+PASS | deletion | read committed | exactly one success; one active super remains
+PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
+PASS | deletion | serializable | both rejected before mutation; two active supers remain
+
+Totals: 52 PASS / 0 FAIL
+Unexpected SQL errors outside probe lines: none
+Notices in raw output (identifier truncation, extension exists, trigger absent) are informational, not failures.
+
+===== RAW HARNESS OUTPUT (verbatim, unedited) =====
 Rybel Origin Stage 4 disposable PostgreSQL review
 UTC start: 2026-11-19T18:33:32Z
 No live database is used; operator script files are not executed.
