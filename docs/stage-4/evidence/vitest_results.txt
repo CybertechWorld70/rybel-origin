@@ -1,13 +1,13 @@
 
 [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/dev-server[39m
 
- [32m✓[39m src/test/rybel-access.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 51[2mms[22m[39m
- [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 26[2mms[22m[39m
- [32m✓[39m src/test/migration-0003.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4186[2mms[22m[39m
- [32m✓[39m src/test/migration-0002.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 4356[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4926[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 5077[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
 [2m      Tests [22m [1m[32m40 passed[39m[22m[90m (40)[39m
-[2m   Start at [22m 08:52:26
-[2m   Duration [22m 5.67s[2m (transform 832ms, setup 2.79s, import 1.89s, tests 8.62s, environment 3.32s)[22m
+[2m   Start at [22m 18:34:03
+[2m   Duration [22m 6.57s[2m (transform 1.26s, setup 3.23s, import 2.51s, tests 10.13s, environment 4.01s)[22m
 

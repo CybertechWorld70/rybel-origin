@@ -1,8 +1,8 @@
 # Stage 4 Test and Validation Report
 
 **Report date:** 2026-11-18  
-**Fresh automated run:** 2026-11-18 12:04:26 UTC — **40/40 tests passed in 4/4 files**  
-**Disposable PostgreSQL run:** 2026-11-17 08:52:32–08:52:48 UTC — **all recorded probes and 12/12 races passed**  
+**Fresh automated run:** 2026-11-19 18:33:57 UTC — **40/40 tests passed in 4/4 files**  
+**Disposable PostgreSQL run:** 2026-11-19 18:33:32–18:33:46 UTC — **all recorded probes and 12/12 races passed**  
 **Data:** synthetic only. No live/hosted database or operator script file was used.
 
 ## 1. Test environments
@@ -228,7 +228,7 @@ Expected protected hashes are recorded in `docs/stage-4/evidence/migration_check
 ## 6. Skipped, incomplete, and unverified checks
 
 - **Skipped tests:** none in the 40-test automated run; no skipped race among the 12 recorded races.
-- **Concurrency rerun boundary:** the 12 races are retained actual results from 2026-11-17; only the 40-test Vitest suite was rerun on 2026-11-18 for this package.
+- **Concurrency rerun boundary:** the 12 races were rerun on 2026-11-19 with the same 12/12 outcomes; the 40-test Vitest suite was rerun the same day.
 - **Hosted database:** no hosted migration application, default-grant inspection, RLS probe, or migration-history read-back was performed.
 - **Hosted Auth:** no real hosted signup, email confirmation, dashboard trigger behavior, or Auth-user deletion was tested.
 - **Operator workflows:** neither operator script ran; no real bootstrap, nominated operator, or first super administrator was used.

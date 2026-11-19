@@ -2,7 +2,7 @@
 
 **Project:** Rybel Origin  
 **Evidence package date:** 2026-11-18  
-**Implementation validation:** 2026-11-17; automated Vitest suite rerun on 2026-11-18  
+**Implementation validation:** 2026-11-17; disposable PostgreSQL harness and automated Vitest suite rerun on 2026-11-19  
 **Status:** Staged for controlled development-database testing only. Not applied to a hosted or live database. Not approved for production, deployment, publication, or release.
 
 ## 1. Mandatory safety attestation
@@ -11,7 +11,7 @@
 - Migration 0002 remains byte-for-byte unchanged: SHA-256 `2af8f905bf48e01c1ffb303f35dbf5430c1b71f073300fdaef95fb8733738eca`.
 - `bootstrap_platform_super_admin.sql` remains byte-for-byte unchanged: SHA-256 `cafb427b1cca0155d6c904a176b8d2b06b53c2173780d95b13c2108d0f3bfaeb`.
 - `decommission_platform_account.sql` remains byte-for-byte unchanged: SHA-256 `b79ae5fe3b002be7ab87d937e5f16e3793116b95cbd3d1a9a371383692d917ab`.
-- These four hashes were checked again on 2026-11-18 and match the Stage 4 records.
+- These four hashes were checked again on 2026-11-19 and match the Stage 4 records.
 - The Stage 3 proposed 0003 draft was not promoted or executed. The reviewed Stage 4 0003 is a separate file.
 - No migration was executed against a live or hosted database. No operator script file was executed. No bootstrap procedure was run against a real project.
 - No Supabase project was created or modified. No development target, bootstrap operator, or first super administrator was selected or appointed.
@@ -99,8 +99,8 @@ Verified locally: normal metadata, malformed metadata, hostile privilege metadat
 | Routing regression | 1/1 passed | Same |
 | Migration 0002 baseline tests | 11/11 passed | Same |
 | Migration 0003 hardening tests | 16/16 passed | Same |
-| **Total automated tests** | **40/40 passed, 4/4 files; rerun 2026-11-18 at 12:04:26 UTC** | Same |
-| Disposable PostgreSQL 17.11 security/profile/lifecycle probes | All recorded probes passed on 2026-11-17 | `evidence/sandbox_results.txt` |
+| **Total automated tests** | **40/40 passed, 4/4 files; rerun 2026-11-19 at 18:33:57 UTC** | Same |
+| Disposable PostgreSQL 17.11 security/profile/lifecycle probes | All recorded probes passed on the 2026-11-19 rerun | `evidence/sandbox_results.txt` |
 | Genuine two-session races | 12/12 passed; 24 distinct session logs retained | `evidence/concurrency_results.txt`, `evidence/sessions/` |
 
 No automated test was skipped. The Migration 0002 suite intentionally tests the pre-0003 baseline; its legacy self-invite/bootstrap expectations are superseded when 0003 is applied. Full names, commands, negative cases, and unverified boundaries are in `03_test_and_validation_report.md`; per-race evidence is in `04_concurrency_validation_report.md`.

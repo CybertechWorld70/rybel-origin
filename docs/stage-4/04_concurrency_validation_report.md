@@ -1,6 +1,6 @@
 # Stage 4 Concurrency Validation Report
 
-**Validation run:** 2026-11-17, within the disposable PostgreSQL run recorded at 08:52:32–08:52:48 UTC  
+**Validation run:** 2026-11-19, within the disposable PostgreSQL run recorded at 18:33:32–18:33:46 UTC  
 **Result:** **12/12 genuine two-session races passed; 24/24 raw session logs retained**  
 **Environment:** isolated PostgreSQL 17.11, synthetic `rybel_s4`, Unix socket only, no hosted/live database  
 **Operator scripts:** not executed. Deletion races used direct synthetic service-operator SQL, not `decommission_platform_account.sql`.
@@ -124,7 +124,7 @@ Every race left at least one active super administrator. No race produced zero a
 
 ## 7. Verification limits
 
-- These are actual 2026-11-17 results; the races were not rerun on 2026-11-18 while generating this report.
+- These are actual results from the 2026-11-19 rerun; the original 2026-11-17 race outcomes were reproduced with identical results.
 - Only local disposable PostgreSQL 17.11 was tested; hosted Supabase concurrency/network behavior remains unverified.
 - Each case used two sessions, two initial super admins, and one operation type against different targets.
 - Mixed operation pairs, same-target races, larger concurrency counts, lock timeouts, cancellation, and network failures were not tested.

@@ -1,5 +1,5 @@
 SESSION operation= revocation target= 10000000-0000-4000-8000-00000000000a isolation= serializable
-7861
+1825
 2
 
 psql:/dev-server/docs/stage-4/evidence/concurrency_session.sql:11: ERROR:  55000: Super-admin membership changes require READ COMMITTED isolation
@@ -17,4 +17,4 @@ SQL statement "update public.platform_memberships m
   where m.id = _membership_id and m.status <> 'revoked'
   returning m.user_id"
 PL/pgSQL function revoke_platform_membership(uuid,uuid) line 23 at SQL statement
-LOCATION:  exec_stmt_raise, pl_exec.c:3911
+LOCATION:  exec_stmt_raise, pl_exec.c:3927

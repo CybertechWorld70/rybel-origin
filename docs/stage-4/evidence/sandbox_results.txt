@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 disposable PostgreSQL review
-UTC start: 2026-11-17T08:52:32Z
+UTC start: 2026-11-19T18:33:32Z
 No live database is used; operator script files are not executed.
 initdb: warning: enabling "trust" authentication for local connections
 initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
@@ -13,7 +13,7 @@ psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Co
 psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:888: NOTICE:  identifier "Users read own organisation memberships or authorised readers read tenant rows" will be truncated to "Users read own organisation memberships or authorised readers r"
 psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0002_Platform_Access_Control.sql:892: NOTICE:  identifier "Users read own branch memberships or authorised readers read tenant rows" will be truncated to "Users read own branch memberships or authorised readers read te"
 psql:/dev-server/supabase/staging/Rybel_Origin_Migration_0003_Security_Hardening.sql:672: NOTICE:  trigger "rybel_origin_create_profile" for relation "auth.users" does not exist, skipping
-PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.11
+PASS | 0001, unchanged 0002, and staged 0003 applied in order to disposable PostgreSQL 17.12
 PASS | forged audit function write denied | ERROR:  permission denied for function write_platform_audit
 PASS | direct audit insert denied | ERROR:  permission denied for table platform_audit_logs
 PASS | audit update denied | ERROR:  permission denied for table platform_audit_logs
@@ -65,5 +65,5 @@ PASS | deletion | read committed | exactly one success; one active super remains
 PASS | deletion | repeatable read | both rejected before mutation; two active supers remain
 PASS | deletion | serializable | both rejected before mutation; two active supers remain
 PASS | all security, profile, lifecycle, and genuine two-session checks passed
-UTC finish: 2026-11-17T08:52:48Z
+UTC finish: 2026-11-19T18:33:46Z
 Concurrency mechanism: super_admin role-row lock at READ COMMITTED; stricter isolation raises SQLSTATE 55000 before mutation and requires whole-transaction retry at READ COMMITTED.

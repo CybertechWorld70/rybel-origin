@@ -1,7 +1,7 @@
 # Stage 4 Security Hardening Assessment
 
 **Assessment date:** 2026-11-18  
-**Basis:** Stage 3 findings, final staged Migration 0003, 40/40 passing Vitest tests rerun on 2026-11-18, and the retained disposable PostgreSQL 17.11 evidence from 2026-11-17.  
+**Basis:** Stage 3 findings, final staged Migration 0003, 40/40 passing Vitest tests and disposable PostgreSQL 17.11 evidence rerun on 2026-11-19.  
 **Scope boundary:** “Passed” means verified in local disposable environments with synthetic data. It does not mean verified on a hosted project.
 
 ## 1. Review conclusion

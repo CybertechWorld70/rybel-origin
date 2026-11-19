@@ -1,49 +1,49 @@
 
- RUN  v4.1.11 /dev-server
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/dev-server[39m
 
- ✓ src/test/rybel-access.test.ts > tenant and branch access > branch role overrides org role 4ms
- ✓ src/test/rybel-access.test.ts > tenant and branch access > suspended branch membership grants nothing beyond org role 0ms
- ✓ src/test/rybel-access.test.ts > tenant and branch access > no cross-org access 0ms
- ✓ src/test/rybel-access.test.ts > tenant and branch access > tenant permissions evaluate without using platform permissions 1ms
- ✓ src/test/rybel-access.test.ts > independent platform access > active platform membership reaches admin without any tenant membership 2ms
- ✓ src/test/rybel-access.test.ts > independent platform access > users.is_platform_admin alone grants no platform access 1ms
- ✓ src/test/rybel-access.test.ts > independent platform access > tenant administrator does not automatically receive platform access 0ms
- ✓ src/test/rybel-access.test.ts > independent platform access > platform membership does not imply applicant, officer, manager or tenant-admin membership 0ms
- ✓ src/test/rybel-access.test.ts > independent platform access > suspended and revoked platform memberships grant nothing 1ms
- ✓ src/test/rybel-access.test.ts > independent platform access > support can manage memberships but cannot read audit; auditor is the reverse 0ms
- ✓ src/test/rybel-access.test.ts > independent platform access > dual platform and tenant memberships remain valid in separate scopes 0ms
- ✓ src/test/rybel-access.test.ts > currency > uses tenant currency 24ms
- ✓ src/test/app-routing.test.tsx > App routing > matches a page for / instead of falling back to not found 11ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > seeds exactly the approved system-role permission sets 38ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > protects every seeded system role and its permission mapping 36ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > allows an authenticated user to insert only their own invited membership 35ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > removes hosting default privileges and every pending self-assignment path 28ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > blocks forged audit writes, updates, single and bulk deletes, and truncate 32ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > prevents support from promoting itself or changing, suspending, revoking and deleting a super admin 36ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > denies unprivileged invitation RPCs even for non-super roles 11ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > restricts direct active creation even for a service operator 26ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > activates through the trusted procedure and synchronizes the compatibility flag 35ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > makes revocation terminal and records both revocation fields 33ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > requires trusted procedures for direct active creation and operator updates 14ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > uses only verified database-session identity for direct operator attribution 17ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > rejects a spoofed actor id for an authenticated lifecycle caller 21ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > prevents cross-user platform and tenant permission enumeration 11ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > keeps tenant administration, platform administration and the compatibility flag independent 14ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > makes bootstrap first-time-only and replay-safe without duplicate audit rows 17ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > allows a second super through invitation and makes revocation terminal 15ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > prohibits authenticated physical deletion 38ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > prevents removing the final active super administrator 35ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > serializes super-admin changes with a row lock on platform_roles 21ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > keeps platform audit logs append-only with a foreign-key-free actor UUID 47ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > audits demotion and protects the final super administrator 18ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > keeps system role definitions and exact permission mappings immutable 14ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > creates a bounded profile from optional metadata and no access memberships 6ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > handles malformed optional metadata and repeated auth insert triggers without duplicates 5ms
- ✓ src/test/migration-0003.test.ts > Migration 0003 security hardening > rolls back both auth identity and profile when a signup trigger fails 7ms
- ✓ src/test/migration-0002.test.ts > Migration 0002 platform access control > evaluates tenant administration independently from platform administration 26ms
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mtenant and branch access[2m > [22mbranch role overrides org role[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mtenant and branch access[2m > [22msuspended branch membership grants nothing beyond org role[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mtenant and branch access[2m > [22mno cross-org access[32m 0[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mtenant and branch access[2m > [22mtenant permissions evaluate without using platform permissions[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22mactive platform membership reaches admin without any tenant membership[32m 2[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22musers.is_platform_admin alone grants no platform access[32m 3[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22mtenant administrator does not automatically receive platform access[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22mplatform membership does not imply applicant, officer, manager or tenant-admin membership[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22msuspended and revoked platform memberships grant nothing[32m 2[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22msupport can manage memberships but cannot read audit; auditor is the reverse[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mindependent platform access[2m > [22mdual platform and tenant memberships remain valid in separate scopes[32m 2[2mms[22m[39m
+ [32m✓[39m src/test/rybel-access.test.ts[2m > [22mcurrency[2m > [22muses tenant currency[32m 27[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx[2m > [22mApp routing[2m > [22mmatches a page for / instead of falling back to not found[32m 13[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mseeds exactly the approved system-role permission sets[32m 44[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mprotects every seeded system role and its permission mapping[32m 42[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mremoves hosting default privileges and every pending self-assignment path[32m 44[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mblocks forged audit writes, updates, single and bulk deletes, and truncate[32m 36[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mprevents support from promoting itself or changing, suspending, revoking and deleting a super admin[32m 36[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mallows an authenticated user to insert only their own invited membership[32m 37[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mrestricts direct active creation even for a service operator[32m 31[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mactivates through the trusted procedure and synchronizes the compatibility flag[32m 32[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mmakes revocation terminal and records both revocation fields[32m 34[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mdenies unprivileged invitation RPCs even for non-super roles[32m 10[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mrequires trusted procedures for direct active creation and operator updates[32m 12[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22muses only verified database-session identity for direct operator attribution[32m 20[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mrejects a spoofed actor id for an authenticated lifecycle caller[32m 19[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mprevents cross-user platform and tenant permission enumeration[32m 18[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mkeeps tenant administration, platform administration and the compatibility flag independent[32m 16[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mmakes bootstrap first-time-only and replay-safe without duplicate audit rows[32m 14[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mprohibits authenticated physical deletion[32m 28[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mprevents removing the final active super administrator[32m 26[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mserializes super-admin changes with a row lock on platform_roles[32m 37[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mallows a second super through invitation and makes revocation terminal[32m 21[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22maudits demotion and protects the final super administrator[32m 25[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mkeeps system role definitions and exact permission mappings immutable[32m 24[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mcreates a bounded profile from optional metadata and no access memberships[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mhandles malformed optional metadata and repeated auth insert triggers without duplicates[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/migration-0003.test.ts[2m > [22mMigration 0003 security hardening[2m > [22mrolls back both auth identity and profile when a signup trigger fails[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mkeeps platform audit logs append-only with a foreign-key-free actor UUID[32m 54[2mms[22m[39m
+ [32m✓[39m src/test/migration-0002.test.ts[2m > [22mMigration 0002 platform access control[2m > [22mevaluates tenant administration independently from platform administration[32m 26[2mms[22m[39m
 
- Test Files  4 passed (4)
-      Tests  40 passed (40)
-   Start at  12:04:26
-   Duration  4.25s (transform 602ms, setup 2.19s, import 1.19s, tests 6.40s, environment 2.61s)
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+[2m   Start at [22m 18:33:57
+[2m   Duration [22m 4.57s[2m (transform 633ms, setup 2.24s, import 1.33s, tests 6.77s, environment 2.64s)[22m
 
