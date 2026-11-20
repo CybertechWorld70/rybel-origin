@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 - Consolidated database sandbox results
-Consolidated: 2026-11-19T18:45:01Z by consolidate_evidence.py from the raw harness output embedded below.
+Consolidated: 2026-11-20T09:29:20Z by consolidate_evidence.py from the raw harness output embedded below.
 SCOPE: DIRECT DATABASE VALIDATION (psql against disposable PostgreSQL). Application-level tests are separate: see vitest_results.txt.
 Run window (UTC): 2026-11-19T18:33:32Z -> 2026-11-19T18:33:46Z
 PostgreSQL version: 17.12

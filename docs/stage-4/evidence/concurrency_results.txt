@@ -1,5 +1,5 @@
 Rybel Origin Stage 4 - Consolidated concurrency results
-Consolidated: 2026-11-19T18:45:01Z by consolidate_evidence.py from sessions/*.txt and the raw harness summary below.
+Consolidated: 2026-11-20T09:29:20Z by consolidate_evidence.py from sessions/*.txt and the raw harness summary below.
 Environment: disposable PostgreSQL 17 cluster (Unix socket under /tmp only), synthetic users. No live/hosted database.
 Setup per race: two active super admins (user ...0a = Session A target, ...0b = Session B target).
 Each session: BEGIN ISOLATION LEVEL <x>; SELECT pg_backend_pid(); snapshot count of active supers; pg_sleep(0.75); action; COMMIT.

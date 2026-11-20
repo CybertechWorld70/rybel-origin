@@ -120,7 +120,8 @@ def git_first(p):
         return c, hashlib.sha256(b).hexdigest(), len(n), subprocess.run(["git", "log", "-1", "--format=%h %cI", "--", p], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     except Exception: return None, None, 0, None
 recorded = {}
-for l in (EV / "migration_checksums.txt").read_text().splitlines():
+_rec = subprocess.run(["git", "show", "87298d3:docs/stage-4/evidence/migration_checksums.txt"], cwd=ROOT, capture_output=True, text=True).stdout
+for l in _rec.splitlines():
     m = re.match(r"([0-9a-f]{64})  (\S+)$", l)
     if m and m[2] not in recorded: recorded[m[2]] = m[1]
 sums = {}
@@ -139,7 +140,7 @@ files = [("Migration 0001 (staged)", "supabase/staging/Rybel_Origin_Migration_00
 pairs = [(0, 4), (2, 5), (3, 6)]
 o = ["Rybel Origin Stage 4 - Migration integrity report",
      f"Computed: {now} with Python hashlib.sha256 over the actual file bytes on disk.",
-     "Comparisons: (1) 2026-11-17T08:49:13Z values recorded in the previous version of this file; (2) supabase/staging/tracked/SHA256SUMS;",
+     "Comparisons: (1) 2026-11-17T08:49:13Z values recorded in git commit 87298d3 (docs/stage-4/evidence/migration_checksums.txt); (2) supabase/staging/tracked/SHA256SUMS;",
      "(3) SHA-256 of the file bytes as first committed to git (git show <first commit>:<path>), and the number of commits touching the path.",
      "No database was accessed. No migration or operator script was executed.", ""]
 cur = {}
