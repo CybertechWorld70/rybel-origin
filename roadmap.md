@@ -25,3 +25,8 @@
 ## External approvals before hosted development testing
 - [ ] Nominate and approve a dedicated development project, its operator, and the first synthetic super administrator (blocked: user nomination and written approval)
 - [ ] Promote the timestamped migrations, apply them, and verify hosted Auth and migration history (blocked: target and execution approval; not authorized in Stage 4)
+
+## Stage 5 — controlled development database validation
+- [ ] Confirm an isolated development Supabase project and approved operator before any connection or migration (blocked: no configured project reference or credentials)
+- [ ] Generate a Stage 5 evidence package that distinguishes verified local checks from blocked hosted validation
+- [ ] Resume real Auth, catalog, RLS, migration, concurrency, and application checks only after the target is positively identified and separately approved

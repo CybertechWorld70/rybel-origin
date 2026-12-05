@@ -1,0 +1,18 @@
+# Stage 5.9 — Findings and Risk Register
+
+**Overall Stage 5 verdict: BLOCKED.** Items below distinguish observed repository/workspace conditions from unknown hosted behavior. No live vulnerability is asserted without an actual target test.
+
+| ID | Severity | Finding / evidence | Reproduction / impact | Root cause | Recommended action | Status |
+|---|---|---|---|---|---|---|
+| S5-01 | Informational — execution blocker | No confirmed development project reference/region or database/Auth connection is configured; pre-flight snapshot lists the relevant runtime variables as absent. | Check `evidence/preflight-snapshot.txt`. Hosted security and integration claims cannot be tested. | Target project/credentials and explicit operator approval are not available in this workspace. | Identify an isolated synthetic-data development project, approve its reference/region and operator, then configure credentials through an approved secret mechanism. | BLOCKED; not a vulnerability finding. |
+| S5-02 | Medium — migration workflow gap | Timestamped migrations are under `supabase/staging/tracked/`; `supabase/migrations/` is absent. The staged copies are not integrated into a standard Supabase CLI migration path. | Inspect the repository path; no migration CLI history exists here. Reproduction on a clean hosted target was not attempted. | Stage 4 intentionally retained unexecuted staged artifacts pending project approval. | After explicit approval, promote only the three exact timestamped artifacts through the approved migration workflow, capture checksums/history, and avoid applying canonical copies or the Stage 3 draft. | Confirmed repository condition; hosted impact unverified. |
+| S5-03 | Informational | Hosted catalogs, Auth, grants, RLS, tenant/branch isolation, audit behavior, and application/API authorization remain unverified. | No database or application endpoint was contacted. | No positively identified environment. | Complete read-only pre-flight and controlled tests before claiming Stage 5 PASS. | BLOCKED / unknown, not a confirmed vulnerability. |
+| S5-04 | Low | Database `session_user` attribution identifies a database role, not necessarily the individual human operator; this is documented in Stage 4. | A shared database login cannot distinguish its human users from SQL session identity alone. | Hosting/session model may share operator credentials. | Use separately authenticated, protected operator identity/correlation if person-level attribution is required; do not trust arbitrary client-supplied actor metadata. | Known limitation; hosted configuration unverified. |
+| S5-05 | Informational | Migration 0002 differs from its first repository snapshot because it was revised during Stage 2 authoring; current bytes match the final Stage 2 and Stage 4 checksum. | Compare the first-commit history described in `docs/stage-4/evidence/migration_checksums.txt` with current hash `2af8f905…`. | Pre-completion authoring revisions, disclosed in Stage 4. | Preserve current approved Stage 2 file; require separate review for any future correction. | Historical difference disclosed; no difference from the retained final Stage 4 hash. |
+
+## Finding classification
+
+- No Critical or High vulnerability was confirmed during Stage 5 because no target database was accessed.
+- This absence of a confirmed finding is **not** evidence that the hosted configuration is secure.
+- The local 40/40 regression run passed; it does not change S5-01 or close S5-02/S5-03.
+- Any unexpected live grant, policy, object, migration-history row, or account behavior discovered after authorization must be recorded as a new finding; stop rather than apply an unreviewed fix.

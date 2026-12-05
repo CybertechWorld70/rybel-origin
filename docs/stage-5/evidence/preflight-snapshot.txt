@@ -1,0 +1,14 @@
+Stage 5 local preflight snapshot
+Observed: 2026-12-05T10:49:36Z
+
+Migration directory status: supabase/migrations absent (staged files are not on the standard migration path)
+VITE_SUPABASE_URL: absent
+VITE_SUPABASE_PUBLISHABLE_KEY: absent
+VITE_SUPABASE_ANON_KEY: absent
+SUPABASE_DB_URL: absent
+SUPABASE_SERVICE_ROLE_KEY: absent
+DATABASE_URL: absent
+
+Project reference / region: not configured in repository or runtime
+Database connection attempted: no
+Migration or operator script executed: no
