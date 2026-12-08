@@ -28,5 +28,5 @@
 
 ## Stage 5 — controlled development database validation
 - [ ] Confirm an isolated development Supabase project and approved operator before any connection or migration (blocked: no configured project reference or credentials)
-- [ ] Generate a Stage 5 evidence package that distinguishes verified local checks from blocked hosted validation
+- [x] Generate a Stage 5 evidence package that distinguishes verified local checks from blocked hosted validation
 - [ ] Resume real Auth, catalog, RLS, migration, concurrency, and application checks only after the target is positively identified and separately approved
